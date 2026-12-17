@@ -52,7 +52,7 @@ body.mini .side-sep,body.mini .side-foot{display:none}
 .btn.blue{background:var(--blue);color:#0f0f0f}.btn.gray{background:var(--bg2);color:var(--text)}.btn.gray:hover{background:var(--hover)}.btn.red{background:#cc0000;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
 
 /* Shelves */
-.shelf-title{font-size:18px;font-weight:700;margin:6px 0 12px;display:flex;align-items:center;gap:8px}
+.shelf-title{font-size:18px;font-weight:700;margin:6px 0 12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
 .shelf{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:28px}
 .shelf::-webkit-scrollbar{display:none}
 .short-card{flex:none;width:170px;cursor:pointer}
@@ -70,10 +70,6 @@ body.mini .side-sep,body.mini .side-foot{display:none}
 .game-title{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:24px}
 .games-grid .game-card{width:auto}
-.game-play-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap}
-.game-frame-wrap{background:#000;border-radius:12px;overflow:hidden;width:100%;height:calc(100vh - 190px);min-height:420px}
-.game-frame-wrap iframe{width:100%;height:100%;border:0;display:block}
-.game-note{font-size:12px;color:var(--muted);margin-top:8px}
 
 /* Video grid */
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 16px}
@@ -162,7 +158,6 @@ textarea{min-height:90px;resize:vertical}
   .short-card{width:150px}
   .game-card{width:170px}
   .games-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .game-frame-wrap{height:70vh;min-height:360px}
   .up-item .thumb{margin:0}
   .panel{margin:12px;padding:16px}
 }
@@ -215,15 +210,15 @@ textarea{min-height:90px;resize:vertical}
     <div class="page">
       <div class="pinned" id="pinnedGame">
         <div style="font-size:26px">🎮</div>
-        <div class="ptxt"><strong>📌 Pinned for every creator — Click &amp; Play</strong><span class="small">Play more time. External game-page play duration cannot be verified reliably by this website.</span></div>
-        <button class="btn" data-play="builtin-playgama">Play Game</button>
+        <div class="ptxt"><strong>📌 Pinned for every creator — Click &amp; Play</strong><span class="small">Play more time. Your community boost message stays pinned here. External game-page play duration cannot be verified reliably by this website.</span></div>
+        <a class="btn" href="https://playgama.ai/play/d2xhfcgdsj4w6o" target="_blank" rel="noopener noreferrer">Play Game ↗</a>
       </div>
       <div id="shortsShelfWrap">
         <div class="shelf-title">▶ Shorts</div>
         <div class="shelf" id="shortsShelf"></div>
       </div>
       <div id="gamesShelfWrap">
-        <div class="shelf-title" style="display:flex;justify-content:space-between;align-items:center">🎮 Games <button class="small" data-page="games" style="color:var(--blue)">Sab dekhein ›</button></div>
+        <div class="shelf-title">🎮 Games <button class="small" data-page="games" style="color:var(--blue)">Sab dekhein ›</button></div>
         <div class="shelf" id="gamesShelf"></div>
       </div>
       <div id="postList" class="grid"><div class="empty">Loading community posts…</div></div>
@@ -239,27 +234,7 @@ textarea{min-height:90px;resize:vertical}
   <!-- GAMES LIST -->
   <section id="gamesPage" class="hidden"><div class="page">
     <div class="shelf-title" style="margin-top:12px">🎮 Play games</div>
-    <p class="muted" style="margin-top:0">Game par click karke yahin site ke andar khelein. Agar game yahan na chale to "Naye tab mein kholein" use karein.</p>
     <div id="gamesGrid" class="games-grid"></div>
-    <div class="panel" style="margin:0 0 24px;max-width:none">
-      <h2>Apna game add karein</h2>
-      <div class="field"><label for="gameTitle">Game ka naam</label><input id="gameTitle" maxlength="60" placeholder="Game ka naam"></div>
-      <div class="field"><label for="gameUrl">Game ka link (https)</label><input id="gameUrl" type="url" placeholder="https://..."></div>
-      <div class="field"><label for="gameLogo">Logo ka link (optional — khali chhodein to website ka icon use hoga)</label><input id="gameLogo" type="url" placeholder="https://.../logo.png"></div>
-      <div class="actions"><button class="btn blue" id="addGameBtn">Game add karein</button></div>
-    </div>
-  </div></section>
-
-  <!-- GAME PLAY (same screen) -->
-  <section id="gameplayPage" class="hidden"><div class="page">
-    <div class="game-play-head">
-      <button class="btn gray" data-page="games">← Games</button>
-      <div class="game-logo" id="gpLogo" style="width:44px;height:44px;border-radius:12px"></div>
-      <div style="flex:1;min-width:0"><div class="w-title" id="gpTitle" style="margin:0;font-size:18px"></div><div class="small" id="gpHost"></div></div>
-      <a class="btn gray" id="gpOpen" target="_blank" rel="noopener noreferrer">Naye tab mein kholein ↗</a>
-    </div>
-    <div class="game-frame-wrap"><iframe id="gameFrame" title="Game" allow="fullscreen; gamepad; autoplay; clipboard-write; pointer-lock" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-    <div class="game-note">Kuch game sites apne aap ko site ke andar chalne nahi dete. Aisa hone par "Naye tab mein kholein" button se khelein.</div>
   </div></section>
 
   <!-- SUBMIT -->
@@ -328,7 +303,7 @@ textarea{min-height:90px;resize:vertical}
         <div class="desc" id="wDesc"></div>
         <div class="pinned" style="margin-top:14px" id="wPinned">
           <div class="ptxt"><strong>📌 Pinned game</strong><span class="small">Play more time — external play duration is not verified here.</span></div>
-          <button class="btn" data-play="builtin-playgama">PLAY</button>
+          <a class="btn" href="https://playgama.ai/play/d2xhfcgdsj4w6o" target="_blank" rel="noopener noreferrer">PLAY ↗</a>
         </div>
         <div class="fb-title">Feedback</div>
         <div class="fb-form"><div class="avatar" id="fbAvatar"></div><div style="flex:1;display:grid;gap:8px"><textarea id="fbText" maxlength="500" placeholder="Write useful, respectful feedback…"></textarea><div style="text-align:right"><button class="btn blue" id="fbSend">Send feedback</button></div></div></div>
@@ -410,14 +385,13 @@ TOGGLES.forEach(([id,k]) => $(id).addEventListener("click", () => { settings[k] 
 $("hamb").addEventListener("click", () => { settings.mini = !settings.mini; saveSettings(); applySettings(); });
 
 /* Navigation */
-const PAGES = ["home","shorts-list","games","gameplay","watch","submit","chat","profile","settings"];
+const PAGES = ["home","shorts-list","games","watch","submit","chat","profile","settings"];
 const pageEl = name => $(name === "shorts-list" ? "shortsListPage" : name + "Page");
 function showPage(name){
   closeShorts();
   PAGES.forEach(p => pageEl(p).classList.toggle("hidden", p !== name));
   if (name !== "watch") { $("playerBox").innerHTML = ""; if (fbRef){ fbRef.off(); fbRef = null; } currentWatch = null; }
-  if (name !== "gameplay") { $("gameFrame").src = "about:blank"; }
-  const activeKey = name === "home" ? (filter === "mine" ? "mine" : filter === "shorts" ? "shorts" : "home") : name === "shorts-list" ? "shorts" : name === "gameplay" ? "games" : name;
+  const activeKey = name === "home" ? (filter === "mine" ? "mine" : filter === "shorts" ? "shorts" : "home") : name === "shorts-list" ? "shorts" : name;
   document.querySelectorAll(".side-item,.bottomnav button").forEach(b => {
     const k = b.dataset.filter === "mine" ? "mine" : b.dataset.filter === "shorts" ? "shorts" : b.dataset.page === "home" ? "home" : b.dataset.page;
     b.classList.toggle("active", k === activeKey);
@@ -433,7 +407,6 @@ document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click"
   showPage(b.dataset.page);
   if (b.dataset.page === "home") renderHome();
 }));
-document.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", () => openGame(b.dataset.play)));
 $("brandLink").addEventListener("click", e => { e.preventDefault(); query=""; $("searchInput").value=""; setFilter("all"); renderHome(); showPage("home"); });
 function setFilter(f){ filter = f; document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("active", c.dataset.filter === f)); }
 document.querySelectorAll("#chips .chip").forEach(b => b.addEventListener("click", () => {
@@ -553,28 +526,26 @@ function makeShortCard(key, p){
 function sortedEntries(){ return Object.entries(postsCache).sort((a,b) => (b[1].createdAt||0) - (a[1].createdAt||0)); }
 function shortsEntries(){ return sortedEntries().filter(([k,p]) => !!p.isShort); }
 
-/* Games */
+/* Games: logo + name, click opens the game page in a new tab (same as before) */
 function gameLogo(g){
   if (g.logo) return g.logo;
   const u = normalizeUrl(g.url);
   return u ? "https://www.google.com/s2/favicons?domain="+encodeURIComponent(u.hostname)+"&sz=128" : "";
 }
 function allGames(){
-  const list = Object.entries({...gamesCache, ...BUILTIN_GAMES}).map(([k,g]) => [k,g]);
-  return list.sort((a,b) => (b[1].builtin?-1:0) - (a[1].builtin?-1:0) || (b[1].createdAt||0) - (a[1].createdAt||0));
+  return Object.entries({...gamesCache, ...BUILTIN_GAMES}).sort((a,b) => (b[1].builtin?1:0) - (a[1].builtin?1:0) || (b[1].createdAt||0) - (a[1].createdAt||0));
 }
-function gameCardEl(key, g){
+function gameCardEl(g){
   const d = document.createElement("div"); d.className = "game-card";
   const logo = gameLogo(g);
-  d.innerHTML = '<div class="game-logo">'+(logo ? '<img alt="" src="'+safeText(logo)+'" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{textContent:\'🎮\'}))">' : '🎮')+'</div>'+
+  d.innerHTML = '<div class="game-logo">'+(logo ? '<img alt="" src="'+safeText(logo)+'" onerror="this.parentNode.textContent=\'🎮\'">' : '🎮')+'</div>'+
     '<div class="game-title">'+safeText(g.title||"Game")+'</div><div class="small">'+safeText(normalizeUrl(g.url)?.hostname||"")+'</div>';
-  d.addEventListener("click", () => openGame(key));
+  d.addEventListener("click", () => window.open(g.url, "_blank", "noopener,noreferrer"));
   return d;
 }
 function renderGamesShelf(){
   const shelf = $("gamesShelf"); shelf.innerHTML = "";
-  const list = allGames();
-  list.slice(0,12).forEach(([k,g]) => shelf.appendChild(gameCardEl(k,g)));
+  allGames().slice(0,12).forEach(([k,g]) => shelf.appendChild(gameCardEl(g)));
   $("gamesShelfWrap").classList.toggle("hidden", !!query || filter !== "all");
 }
 function renderGamesPage(){
@@ -582,38 +553,8 @@ function renderGamesPage(){
   let list = allGames();
   if (query) list = list.filter(([k,g]) => (g.title||"").toLowerCase().includes(query));
   if (!list.length){ grid.innerHTML = '<div class="empty">Koi game nahi mila.</div>'; return; }
-  list.forEach(([k,g]) => grid.appendChild(gameCardEl(k,g)));
+  list.forEach(([k,g]) => grid.appendChild(gameCardEl(g)));
 }
-function openGame(key){
-  const g = allGames().find(([k]) => k === key);
-  if (!g) return;
-  const game = g[1];
-  closeShorts();
-  $("gpTitle").textContent = game.title || "Game";
-  $("gpHost").textContent = normalizeUrl(game.url)?.hostname || "";
-  $("gpOpen").href = game.url;
-  const logo = gameLogo(game);
-  $("gpLogo").innerHTML = logo ? '<img alt="" src="'+safeText(logo)+'" style="width:100%;height:100%;object-fit:cover">' : '🎮';
-  showPage("gameplay");
-  $("gameFrame").src = game.url;
-}
-$("addGameBtn").addEventListener("click", async () => {
-  if (!currentUser) return alert("Connecting… thodi der baad try karein.");
-  const title = $("gameTitle").value.trim();
-  const u = normalizeUrl($("gameUrl").value);
-  const logoRaw = $("gameLogo").value.trim();
-  if (!title) return alert("Game ka naam dalein.");
-  if (!u) return alert("Valid https game link dalein.");
-  let logo = "";
-  if (logoRaw){ const lu = normalizeUrl(logoRaw); if (!lu) return alert("Logo ka link valid https hona chahiye."); logo = lu.href; }
-  const btn = $("addGameBtn"); btn.disabled = true;
-  try{
-    await db.ref("creatorGames").push({uid:currentUser.uid, title, url:u.href, logo, createdAt:firebase.database.ServerValue.TIMESTAMP});
-    $("gameTitle").value = ""; $("gameUrl").value = ""; $("gameLogo").value = "";
-    alert("Game add ho gaya.");
-  }catch(e){ alert("Game add nahi hua: "+e.message); }
-  finally{ btn.disabled = false; }
-});
 
 /* Feed rendering */
 function renderHome(){
@@ -767,7 +708,7 @@ function openWatch(key){
   });
 }
 
-/* Publish video */
+/* Publish */
 $("publishBtn").addEventListener("click", async () => {
   if (!currentUser) return alert("Please wait while anonymous sign-in completes.");
   const title = $("videoTitle").value.trim(), url = $("videoUrl").value.trim(), description = $("videoDescription").value.trim();
