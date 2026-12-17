@@ -100,6 +100,12 @@ body.compact .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 .up-item{display:flex;gap:8px;margin-bottom:10px;cursor:pointer}.up-item .thumb{width:168px;flex:none;border-radius:8px}.up-item .card-title{font-size:14px}
 @media(max-width:1000px){.watch{grid-template-columns:1fr;padding:0 0 20px}.player{border-radius:0}.watch>div>*:not(.player){margin-left:12px;margin-right:12px}}
 
+/* Full-screen ad break (pre-roll, mid-roll, post-roll, and upload gate use the same look) */
+.ad-full{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px}
+.ad-card{text-align:center;width:100%;max-width:340px}
+.ad-card .btn{margin-top:14px;min-width:150px}
+.ad-card .ad-skip-note{font-size:12px;color:#aaa;margin-top:8px}
+
 .feed-ov{position:fixed;inset:0;background:#000;z-index:100;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
 .feed-item{height:100vh;height:100dvh;scroll-snap-align:start;position:relative;display:grid;place-items:center;background:#000}
 .feed-embed{width:min(100vw,calc(100dvh * 9 / 16));height:min(100dvh,calc(100vw * 16 / 9));background:#000;display:grid;place-items:center}
@@ -111,13 +117,6 @@ body.compact .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 .feed-side button{background:rgba(255,255,255,.15);width:48px;height:48px;border-radius:50%;font-size:19px;display:grid;place-items:center;margin:0 auto 4px}
 .feed-side button.liked{background:var(--blue);color:#000}
 .feed-close{position:fixed;top:12px;left:12px;z-index:101;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px;display:grid;place-items:center}
-
-/* Upload gate (ad + 10 second timer) */
-.gate-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px}
-.gate{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:360px;text-align:center}
-.gate h3{margin:0 0 4px;font-size:17px}
-.gate .timer{font-size:13px;color:var(--muted);margin:8px 0 10px;min-height:18px}
-.gate .actions{display:flex;gap:10px;justify-content:center;margin-top:12px}
 
 .panel{max-width:720px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 .panel h2{margin:0 0 10px;font-size:20px}
@@ -243,8 +242,9 @@ textarea{min-height:90px;resize:vertical}
       <p class="muted">YouTube, Instagram, Vimeo, direct video file (.mp4/.webm) ya koi bhi https video link. Photo ya video upload nahi hota.</p>
       <div class="field"><label for="videoTitle">Video title</label><input id="videoTitle" maxlength="90" placeholder="Give your video a clear title"></div>
       <div class="field"><label for="videoUrl">Public video link</label><input id="videoUrl" type="url" placeholder="https://..."></div>
-      <label class="check"><input type="checkbox" id="isShort"><span><strong>Ye Short hai (2 minute se chhota video)</strong><br><span class="small">Tick karein to ye Shorts section mein full-screen swipe feed mein dikhega. Duration automatically verify nahi hota.</span></span></label>
-      <div class="field"><label for="videoDescription">Feedback chahiye? (optional)</label><textarea id="videoDescription" maxlength="500" placeholder="For example: Is the opening clear?"></textarea></div>
+      <label class="check"><input type="checkbox" id="isShort"><span><strong>Ye Short hai (2 minute se chhota video)</strong><br><span class="small">Tick karein to ye Shorts section mein full-screen swipe feed mein dikhega.</span></span></label>
+      <div class="field"><label for="videoDescription">Description (optional)</label><textarea id="videoDescription" maxlength="800" placeholder="Video ke baare mein likhein.&#10;&#10;Ad timing ke liye ek alag line likhein, jaise:&#10;AD 2:30, 5:00&#10;(ye line viewers ko nahi dikhegi)"></textarea></div>
+      <div class="small" style="margin-top:-6px">Ad timing: <b>AD</b> se shuru hone wali line mein jitne time likhein, utne time par ad break aayega. Jaise <b>AD 2:30, 5:00</b> ka matlab 2 minute 30 second aur 5 minute par ad.</div>
       <div id="previewArea" class="notice">Link paste karke preview check karein.</div>
       <div class="actions"><button class="btn gray" id="previewBtn">Check preview</button><button class="btn blue" id="publishBtn">Publish link</button></div>
       <div class="notice warn">Kuch sites apne video ko doosri site par embed hone nahi deti. Aisa hone par viewers "Original kholein" se video dekh sakte hain.</div>
@@ -275,7 +275,7 @@ textarea{min-height:90px;resize:vertical}
       <h2>Settings</h2>
       <div class="setting"><div><strong>Dark theme</strong><div class="small">Off karne par light theme</div></div><div class="switch" id="setDark" role="switch"></div></div>
       <div class="setting"><div><strong>Compact grid</strong><div class="small">Chhote thumbnails</div></div><div class="switch" id="setCompact" role="switch"></div></div>
-      <div class="setting"><div><strong>Autoplay</strong><div class="small">Video khulte hi play ho</div></div><div class="switch" id="setAutoplay" role="switch"></div></div>
+      <div class="setting"><div><strong>Autoplay</strong><div class="small">Ad ke baad video apne aap play ho</div></div><div class="switch" id="setAutoplay" role="switch"></div></div>
       <div class="setting" style="border:0"><div><strong>Pinned game dikhayein</strong><div class="small">Upar wala game card</div></div><div class="switch" id="setPinned" role="switch"></div></div>
     </div>
   </div></section>
@@ -285,7 +285,6 @@ textarea{min-height:90px;resize:vertical}
       <div>
         <div class="player" id="playerBox"></div>
         <div class="small hidden" id="wNote" style="margin-top:6px">Agar video yahan na chale to "Original ↗" se kholein.</div>
-        <div class="ad-box" id="adWatch"></div>
         <div class="w-title" id="wTitle"></div>
         <div class="w-row">
           <div class="avatar" id="wAvatar"></div>
@@ -312,15 +311,23 @@ textarea{min-height:90px;resize:vertical}
   </section>
 </main>
 
-<!-- Upload gate: ad shows, 10 second timer, then Upload continue -->
-<div id="gate" class="gate-bg hidden">
-  <div class="gate">
-    <h3>Upload se pehle ek chhota ad</h3>
-    <div class="small">Upload ke liye 10 second ruk jayein</div>
+<!-- Full-screen ad break: pre-roll, mid-roll (from description timing), post-roll, and upload gate -->
+<div id="adOverlay" class="ad-full hidden">
+  <div class="ad-card">
     <div class="ad-label">ADVERTISEMENT</div>
+    <div class="ad-box" id="adOvBox"></div>
+    <button class="btn" id="adSkip" disabled>Skip in 5</button>
+    <div class="ad-skip-note">5 second ke baad Skip dabakar video par jayein</div>
+  </div>
+</div>
+
+<!-- Upload gate: same ad, plus 10 second timer before Upload continue -->
+<div id="gate" class="ad-full hidden">
+  <div class="ad-card">
+    <div class="ad-label">UPLOAD SE PEHLE</div>
     <div class="ad-box" id="gateAd"></div>
-    <div class="timer" id="gateTimer">10 second baaki…</div>
-    <div class="actions">
+    <div id="gateTimer" class="ad-skip-note">10 second baaki…</div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
       <button class="btn gray hidden" id="gateClose">✕ Band karein</button>
       <button class="btn blue" id="gateContinue" disabled>Upload continue</button>
     </div>
@@ -360,7 +367,8 @@ const AD_NATIVE = '<script async fetchpriority="high" data-cfasync="false" src="
 
 let auth, db, currentUser = null, postsCache = {}, gamesCache = {}, likedSet = new Set();
 let previewInfo = null, filter = "all", query = "", currentWatch = null, fbRef = null, feedObserver = null;
-let pendingUpload = null, gateTimerId = null;
+let pendingUpload = null, gateTimerId = null, adTimerId = null, adOpen = false, adCb = null;
+let pl = freshPl();
 const BUILTIN_GAMES = {"builtin-playgama": {title:"Click & Play", url:"https://playgama.ai/play/d2xhfcgdsj4w6o", builtin:true, createdAt:0}};
 const $ = id => document.getElementById(id);
 const safeText = v => String(v || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -381,21 +389,46 @@ function fmtCount(n, word){
 }
 function normalizeUrl(raw){ try{ const u = new URL(String(raw||"").trim()); return (u.protocol==="https:"||u.protocol==="http:") ? u : null; }catch(e){ return null; } }
 
-/* Ad helper: an isolated iframe with the ad code inside */
+/* Ad helpers */
 function adFrame(w, h, code){
   const f = document.createElement("iframe");
   f.width = w; f.height = h;
-  f.setAttribute("scrolling","no");
-  f.setAttribute("frameborder","0");
+  f.setAttribute("scrolling","no"); f.setAttribute("frameborder","0");
   f.style.cssText = "border:0;display:block;background:transparent;max-width:100%";
   f.setAttribute("sandbox","allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms");
   f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}</style></head><body>'+code+'</body></html>';
   return f;
 }
-function mountAd(slot, w, h, code){
-  slot.innerHTML = "";
-  slot.appendChild(adFrame(w, h, code));
+function mountAd(slot, w, h, code){ slot.innerHTML = ""; slot.appendChild(adFrame(w, h, code)); }
+
+/* Ad break: full-screen 300x250 with 5 second skip */
+function showAdFull(after){
+  adOpen = true; adCb = after || null;
+  $("adOverlay").classList.remove("hidden");
+  mountAd($("adOvBox"), 300, 250, AD_300x250);
+  const btn = $("adSkip"); let n = 5;
+  btn.disabled = true; btn.textContent = "Skip in 5";
+  clearInterval(adTimerId);
+  adTimerId = setInterval(() => {
+    n--;
+    if (n > 0){ btn.textContent = "Skip in " + n; return; }
+    clearInterval(adTimerId);
+    btn.disabled = false; btn.textContent = "Skip ✕";
+  }, 1000);
 }
+function hideAdFull(){
+  clearInterval(adTimerId);
+  $("adOverlay").classList.add("hidden"); $("adOvBox").innerHTML = "";
+  adOpen = false;
+  const cb = adCb; adCb = null;
+  if (cb) cb();
+}
+function dismissAdFull(){
+  clearInterval(adTimerId);
+  $("adOverlay").classList.add("hidden"); $("adOvBox").innerHTML = "";
+  adOpen = false; adCb = null;
+}
+$("adSkip").addEventListener("click", hideAdFull);
 
 /* Settings */
 const defaults = {dark:true, compact:false, autoplay:false, pinned:true};
@@ -424,7 +457,7 @@ const pageEl = name => $(name === "shorts-list" ? "shortsListPage" : name + "Pag
 function showPage(name){
   closeFeed();
   PAGES.forEach(p => pageEl(p).classList.toggle("hidden", p !== name));
-  if (name !== "watch") { $("playerBox").innerHTML = ""; $("adWatch").innerHTML = ""; if (fbRef){ fbRef.off(); fbRef = null; } currentWatch = null; }
+  if (name !== "watch"){ stopPlayer(); if (fbRef){ fbRef.off(); fbRef = null; } currentWatch = null; }
   const activeKey = name === "home" ? (filter === "mine" ? "mine" : filter === "shorts" ? "shorts" : "home") : name === "shorts-list" ? "shorts" : name;
   document.querySelectorAll(".side-item,.bottomnav button").forEach(b => {
     const k = b.dataset.filter === "mine" ? "mine" : b.dataset.filter === "shorts" ? "shorts" : b.dataset.page === "home" ? "home" : b.dataset.page;
@@ -480,7 +513,61 @@ function getEmbedInfo(raw){
 }
 function platLabel(info){ return {youtube:"YouTube",instagram:"Instagram",vimeo:"Vimeo",direct:"Video",external:"Link"}[info.type] || "Link"; }
 
-/* Player */
+/* Ad timing from description: lines starting with "AD" */
+function parseAdTimes(desc){
+  const out = [];
+  String(desc || "").split(/\n/).forEach(line => {
+    if (!/^\s*ad\b/i.test(line)) return;
+    (line.match(/\d{1,2}:\d{2}(?::\d{2})?/g) || []).forEach(t => {
+      const p = t.split(":").map(Number);
+      const s = p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p[0]*60 + p[1];
+      if (s > 0) out.push(s);
+    });
+  });
+  return [...new Set(out)].sort((a,b) => a - b);
+}
+function cleanDesc(desc){
+  return String(desc || "").split("\n").filter(l => !/^\s*ad\b/i.test(l)).join("\n").trim();
+}
+
+/* Player state (used for ad breaks) */
+function freshPl(){ return {type:null, iframe:null, video:null, times:[], shown:new Set(), endShown:false}; }
+function stopPlayer(){
+  $("playerBox").innerHTML = "";
+  dismissAdFull();
+  pl = freshPl();
+}
+function ytCmd(func){
+  if (pl.iframe && pl.iframe.contentWindow) pl.iframe.contentWindow.postMessage(JSON.stringify({event:"command", func, args:[]}), "*");
+}
+function pausePlayer(){ if (pl.video) pl.video.pause(); else if (pl.type === "youtube") ytCmd("pauseVideo"); }
+function resumePlayer(){ if (pl.video){ pl.video.play().catch(() => {}); } else if (pl.type === "youtube") ytCmd("playVideo"); }
+function onTime(t){
+  if (adOpen || !pl.times.length) return;
+  for (const bp of pl.times){
+    if (!pl.shown.has(bp) && t >= bp){
+      pl.shown.add(bp);
+      pausePlayer();
+      showAdFull(resumePlayer);
+      return;
+    }
+  }
+}
+function onEnded(){
+  if (pl.endShown) return;
+  pl.endShown = true;
+  showAdFull(null);
+}
+/* YouTube sends playback time to us through postMessage (we ask for it with "listening") */
+window.addEventListener("message", e => {
+  if (!pl.iframe || e.source !== pl.iframe.contentWindow) return;
+  let d = e.data;
+  if (typeof d === "string"){ try{ d = JSON.parse(d); }catch(err){ return; } }
+  if (!d || d.event !== "infoDelivery" || !d.info) return;
+  if (typeof d.info.currentTime === "number") onTime(d.info.currentTime);
+  if (d.info.playerState === 0) onEnded();
+});
+
 function mountPlayer(box, info, autoplay){
   box.innerHTML = "";
   if (info.error){ box.innerHTML = '<div class="embed-note">'+safeText(info.error)+'</div>'; return; }
@@ -497,22 +584,37 @@ function mountPlayer(box, info, autoplay){
     box.appendChild(q); loadInstagramEmbed(); return;
   }
   let src = info.url;
-  if (info.type === "youtube") src = "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(info.id)+"?rel=0"+(autoplay?"&autoplay=1&mute=1":"");
   if (info.type === "vimeo") src = "https://player.vimeo.com/video/"+encodeURIComponent(info.id)+(autoplay?"?autoplay=1&muted=1":"");
   const f = document.createElement("iframe"); f.src = src; f.title = "Video player";
   f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
   f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
   box.appendChild(f);
 }
-let igLoading = false;
-function loadInstagramEmbed(){
-  if (window.instgrm && window.instgrm.Embeds){ window.instgrm.Embeds.process(); return; }
-  if (igLoading) return; igLoading = true;
-  const s = document.createElement("script"); s.async = true; s.src = "https://www.instagram.com/embed.js";
-  s.onload = () => { igLoading = false; if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process(); };
-  s.onerror = () => { igLoading = false; };
-  document.body.appendChild(s);
+/* Watch page player: tracks ad break times */
+function loadPlayer(info, autoplay, times){
+  const box = $("playerBox");
+  pl = freshPl(); pl.times = times || []; pl.type = info.type;
+  box.innerHTML = "";
+  if (info.error){ box.innerHTML = '<div class="embed-note">'+safeText(info.error)+'</div>'; return; }
+  if (info.type === "direct"){
+    const v = document.createElement("video");
+    v.src = info.url; v.controls = true; v.playsInline = true; v.preload = "metadata";
+    if (autoplay){ v.muted = true; v.autoplay = true; }
+    v.addEventListener("timeupdate", () => onTime(v.currentTime));
+    v.addEventListener("ended", onEnded);
+    pl.video = v; box.appendChild(v); return;
+  }
+  if (info.type === "youtube"){
+    const f = document.createElement("iframe");
+    f.src = "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(info.id)+"?rel=0&enablejsapi=1&origin="+encodeURIComponent(location.origin)+(autoplay?"&autoplay=1&mute=1":"");
+    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+    f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
+    f.addEventListener("load", () => { try{ f.contentWindow.postMessage(JSON.stringify({event:"listening"}), "*"); }catch(e){} });
+    pl.iframe = f; box.appendChild(f); return;
+  }
+  mountPlayer(box, info, autoplay);
 }
+
 function checkPreview(){
   const info = getEmbedInfo($("videoUrl").value); previewInfo = info;
   const area = $("previewArea"); area.className = "notice" + (info.error ? " warn" : "");
@@ -664,7 +766,7 @@ function renderGamesPage(){
   list.forEach(([k,g]) => grid.appendChild(gameCardEl(g)));
 }
 
-/* Feed rendering (native ad after every 6 videos) */
+/* Home feed: native ad after every 6 videos */
 function renderHome(){
   const shelfWrap = $("shortsShelfWrap"), shelf = $("shortsShelf");
   const showShelf = filter === "all" && !query;
@@ -689,7 +791,7 @@ function renderHome(){
     list.innerHTML = '<div class="empty">'+(Object.keys(postsCache).length ? "Koi video match nahi hua." : "Abhi koi video nahi. Pehle link share karein.")+'</div>';
     return;
   }
-  if (filter === "shorts"){ list.innerHTML=""; entries.forEach(([k,p]) => list.appendChild(makeShortCard(k,p))); return; }
+  if (filter === "shorts"){ list.innerHTML = ""; entries.forEach(([k,p]) => list.appendChild(makeShortCard(k,p))); return; }
   entries.forEach(([k,p], i) => {
     list.appendChild(makeCard(k,p));
     if ((i+1) % 6 === 0){
@@ -734,13 +836,23 @@ function loadMyLikes(){
   }, () => {});
 }
 
-/* Vertical feed (no ads here, so viewing stays smooth) */
+/* Vertical feed: native ad after every 4 items, like YouTube Shorts */
+function nativeFeedItem(){
+  const item = document.createElement("div"); item.className = "feed-item"; item.dataset.ad = "1";
+  const box = document.createElement("div"); box.className = "feed-embed";
+  box.appendChild(adFrame("100%", "100%", AD_NATIVE));
+  item.appendChild(box);
+  const lbl = document.createElement("div"); lbl.className = "feed-meta";
+  lbl.innerHTML = '<div class="small" style="color:#ddd">Sponsored</div>';
+  item.appendChild(lbl);
+  return item;
+}
 function openFeed(startKey, mode){
   let entries = mode === "shorts" ? shortsEntries() : sortedEntries();
   if (!entries.length) return;
   if (!entries.some(([k]) => k === startKey)){ const p = postsCache[startKey]; if (p) entries = [[startKey,p], ...entries]; }
   const ov = $("feedOverlay"); ov.innerHTML = "";
-  entries.forEach(([k,p]) => {
+  entries.forEach(([k,p], i) => {
     const info = getEmbedInfo(p.url || "");
     const item = document.createElement("div"); item.className = "feed-item"; item.dataset.key = k;
     const box = document.createElement("div"); box.className = "feed-embed";
@@ -758,13 +870,16 @@ function openFeed(startKey, mode){
     side.querySelector("[data-fb]").addEventListener("click", e => { e.stopPropagation(); closeFeed(); openWatch(k); });
     item.appendChild(side);
     ov.appendChild(item);
+    if ((i+1) % 4 === 0) ov.appendChild(nativeFeedItem());
   });
   ov.classList.remove("hidden"); $("feedClose").classList.remove("hidden");
   document.body.style.overflow = "hidden";
   if (feedObserver) feedObserver.disconnect();
   feedObserver = new IntersectionObserver(items => {
     items.forEach(it => {
-      const item = it.target, box = item.querySelector(".feed-embed");
+      const item = it.target;
+      if (!item.dataset.key) return;
+      const box = item.querySelector(".feed-embed");
       const info = JSON.parse(box.dataset.info || "{}");
       if (it.isIntersecting && it.intersectionRatio >= 0.6){
         if (!box.firstChild) mountPlayer(box, info, true);
@@ -785,7 +900,7 @@ function closeFeed(){
 }
 $("feedClose").addEventListener("click", closeFeed);
 
-/* Watch */
+/* Watch page: pre-roll ad, then video. Mid-roll ads at description timings. Post-roll at the end. */
 function openWatch(key){
   const p = postsCache[key]; if (!p) return;
   if (p.isShort){ openFeed(key, "shorts"); return; }
@@ -793,8 +908,9 @@ function openWatch(key){
   showPage("watch");
   currentWatch = key;
   const info = getEmbedInfo(p.url || "");
-  mountPlayer($("playerBox"), info, settings.autoplay);
-  mountAd($("adWatch"), 300, 250, AD_300x250);
+  const times = Array.isArray(p.adTimes) ? p.adTimes : parseAdTimes(p.description);
+  const start = () => { if (currentWatch === key) loadPlayer(info, settings.autoplay, times); };
+  if (info.error) start(); else showAdFull(start);
   $("wNote").classList.toggle("hidden", !(info.type === "external" || info.type === "direct"));
   recordView(key);
   $("wTitle").textContent = p.title || "Untitled video";
@@ -802,7 +918,7 @@ function openWatch(key){
   $("wCreator").textContent = "Creator " + shortId(p.uid);
   $("wDate").textContent = new Date(p.createdAt || Date.now()).toLocaleString() + " • " + timeAgo(p.createdAt);
   $("wViews").textContent = fmtCount(p.views,"view");
-  $("wDesc").textContent = p.description || "Koi feedback request nahi.";
+  $("wDesc").textContent = cleanDesc(p.description) || "Koi feedback request nahi.";
   $("wOpen").href = p.url || "#";
   $("wDelete").classList.toggle("hidden", !(currentUser && p.uid === currentUser.uid));
   $("wDelete").onclick = async () => { if (confirm("Ye post delete karein?")){ try{ await db.ref("creatorPosts/"+key).remove(); showPage("home"); }catch(e){ alert(e.message); } } };
@@ -838,19 +954,19 @@ function openWatch(key){
   });
 }
 
-/* Publish: validate first, then the upload gate (ad + 10 seconds), then save */
+/* Publish: validate, then upload gate, then save */
 $("publishBtn").addEventListener("click", () => {
   if (!currentUser) return alert("Please wait, connecting…");
   const title = $("videoTitle").value.trim(), url = $("videoUrl").value.trim(), description = $("videoDescription").value.trim();
   if (!title) return alert("Video title dalein.");
   const info = getEmbedInfo(url); if (info.error) return alert(info.error);
   if (!previewInfo || normalizeUrl($("videoUrl").value)?.href !== normalizeUrl(url)?.href){ if (!checkPreview()) return; }
-  openGate({title, url: info.url, description, platform: info.type, isShort: $("isShort").checked});
+  openGate({title, url: info.url, description, platform: info.type, isShort: $("isShort").checked, adTimes: parseAdTimes(description)});
 });
 async function doPublish(payload){
   const btn = $("publishBtn"); btn.disabled = true; btn.textContent = "Publishing…";
   try{
-    await db.ref("creatorPosts").push({uid:currentUser.uid, title:payload.title, url:payload.url, description:payload.description, platform:payload.platform, isShort:payload.isShort, views:0, likes:0, createdAt:firebase.database.ServerValue.TIMESTAMP});
+    await db.ref("creatorPosts").push({uid:currentUser.uid, title:payload.title, url:payload.url, description:payload.description, platform:payload.platform, isShort:payload.isShort, adTimes:payload.adTimes, views:0, likes:0, createdAt:firebase.database.ServerValue.TIMESTAMP});
     $("videoTitle").value = ""; $("videoUrl").value = ""; $("videoDescription").value = ""; $("isShort").checked = false; previewInfo = null;
     $("previewArea").className = "notice"; $("previewArea").textContent = "Post ho gaya.";
     setFilter("all"); renderHome(); showPage("home");
