@@ -14,8 +14,8 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .hidden{display:none!important}.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}
 
 /* Auth */
-.auth{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
-.auth-card{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.auth{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto}
+.auth-card{width:100%;max-width:380px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
 .auth-card h1{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:8px}
 .auth-tabs{display:flex;gap:8px;margin:14px 0}
 .auth-tabs button{flex:1;height:36px;border-radius:10px;background:var(--bg2)}
@@ -25,6 +25,7 @@ button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;bo
 .field input:focus,.field textarea:focus{border-color:var(--blue)}
 textarea{min-height:80px;resize:vertical}
 .msg{color:#f7d7a0;font-size:13px;min-height:18px;margin-top:8px}
+.linkbtn{color:var(--blue);font-size:13px;margin-top:10px;display:block}
 
 /* Top bar */
 .topbar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--bg);display:flex;align-items:center;gap:8px;padding:0 12px;z-index:50}
@@ -130,7 +131,7 @@ textarea{min-height:80px;resize:vertical}
 .feed-side button.on{background:var(--blue);color:#000}
 .feed-close{position:fixed;top:12px;left:12px;z-index:101;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px;display:grid;place-items:center}
 
-/* Sheets (upload menu, share, chat) */
+/* Sheets */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:120;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--card);width:100%;max-width:560px;max-height:85vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px}
 @media(min-width:760px){.sheet-bg{align-items:center}.sheet{border-radius:16px}}
@@ -187,20 +188,32 @@ textarea{min-height:80px;resize:vertical}
 </head>
 <body>
 
-<!-- Login / signup (first screen) -->
+<!-- Login / signup -->
 <div id="authScreen" class="auth">
   <div class="auth-card">
     <h1><span class="logo">▶</span>CreatorTube</h1>
-    <div class="small">Handle aur password se account banayein ya login karein.</div>
+    <div class="small">Account banayein ya login karein.</div>
     <div class="auth-tabs">
       <button id="tabLogin" class="active">Login</button>
       <button id="tabSignup">Account banayein</button>
     </div>
-    <div class="field"><label for="aHandle">Handle (jaise: ravi_creator)</label><input id="aHandle" maxlength="20" autocomplete="username" placeholder="handle"></div>
-    <div class="field"><label for="aPass">Password (kam se kam 6 characters)</label><input id="aPass" type="password" autocomplete="current-password" placeholder="password"></div>
+
+    <div id="fieldsLogin">
+      <div class="field"><label for="aId">Handle ya Email</label><input id="aId" autocomplete="username" placeholder="handle ya email"></div>
+      <div class="field"><label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" placeholder="password"></div>
+    </div>
+
+    <div id="fieldsSignup" class="hidden">
+      <div class="field"><label for="sHandle">Handle (login ke liye, sirf letters, numbers, _)</label><input id="sHandle" maxlength="20" autocomplete="username" placeholder="jaise ravi_creator"></div>
+      <div class="field"><label for="sName">Aapka naam</label><input id="sName" maxlength="30" placeholder="Aapka naam"></div>
+      <div class="field"><label for="sEmail">Email</label><input id="sEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="sPass">Password (kam se kam 6 characters)</label><input id="sPass" type="password" autocomplete="new-password" placeholder="password"></div>
+    </div>
+
     <button class="btn blue" id="authBtn" style="width:100%;margin-top:8px">Login</button>
+    <button class="linkbtn hidden" id="forgotBtn" style="background:none">Password bhool gaye? Reset link bhejein</button>
     <div class="msg" id="authMsg"></div>
-    <div class="small" style="margin-top:8px">Handle ek baar liya jaata hai aur badla nahi ja sakta. Password bhool gaye to account wapas nahi aayega.</div>
+    <div class="small" style="margin-top:8px">Login ke liye handle ya email dono chalenge, password wahi jo account banate waqt diya tha.</div>
   </div>
 </div>
 
@@ -292,13 +305,12 @@ textarea{min-height:80px;resize:vertical}
     <section id="submitPage" class="hidden"><div class="page">
       <div class="panel">
         <h2 id="composeTitle">Video upload</h2>
-        <div class="small" id="composeKind">Link paste karein. Photo ya video file upload nahi hoti.</div>
         <div class="field"><label for="videoTitle">Title</label><input id="videoTitle" maxlength="90" placeholder="Clear title dein"></div>
         <div class="field"><label for="videoUrl">Video link</label><input id="videoUrl" type="url" placeholder="https://..."></div>
         <div class="field"><label for="videoDescription">Description (optional)</label><textarea id="videoDescription" maxlength="800" placeholder="Video ke baare mein likhein.&#10;&#10;Ad timing ke liye ek alag line:&#10;AD 2:30, 5:00&#10;(ye line viewers ko nahi dikhegi)"></textarea></div>
         <div class="small">Ad timing: <b>AD</b> se shuru hone wali line mein jitne time likhein, utne par ad break aayega.</div>
         <div id="previewArea" class="notice">Link paste karke preview check karein.</div>
-        <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gray" id="previewBtn">Preview</button><button class="btn blue" id="publishBtn">Publish</button></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gray" id="previewBtn">Preview</button><button class="btn blue" id="publishBtn">Publish</button></div>
         <div class="notice warn">Kuch sites apne video ko doosri site par embed hone nahi deti. Aisa hone par viewers "Original" se video dekh sakte hain.</div>
       </div>
     </div></section>
@@ -307,13 +319,13 @@ textarea{min-height:80px;resize:vertical}
       <div class="panel">
         <div style="display:flex;align-items:center;gap:14px">
           <div class="avatar" id="profAvatar" style="width:68px;height:68px;font-size:26px"></div>
-          <div style="min-width:0"><h2 style="margin:0" id="profHandle">—</h2><div class="small" id="profId"></div></div>
+          <div style="min-width:0"><h2 style="margin:0" id="profName">—</h2><div id="profHandle" class="small"></div><div class="small" id="profEmail"></div></div>
         </div>
         <div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap">
-          <div class="stat" style="flex:1;min-width:110px;border:0;background:var(--bg2);border-radius:10px;padding:10px;justify-content:center;flex-direction:column;align-items:center"><strong id="stPosts">0</strong><span class="small">Videos</span></div>
-          <div class="stat" style="flex:1;min-width:110px;border:0;background:var(--bg2);border-radius:10px;padding:10px;justify-content:center;flex-direction:column;align-items:center"><strong id="stFollowers">0</strong><span class="small">Followers</span></div>
-          <div class="stat" style="flex:1;min-width:110px;border:0;background:var(--bg2);border-radius:10px;padding:10px;justify-content:center;flex-direction:column;align-items:center"><strong id="stFollowing">0</strong><span class="small">Following</span></div>
-          <div class="stat" style="flex:1;min-width:110px;border:0;background:var(--bg2);border-radius:10px;padding:10px;justify-content:center;flex-direction:column;align-items:center"><strong id="stSupports">0</strong><span class="small">Support mila</span></div>
+          <div style="flex:1;min-width:110px;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="stPosts">0</strong><div class="small">Videos</div></div>
+          <div style="flex:1;min-width:110px;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="stFollowers">0</strong><div class="small">Followers</div></div>
+          <div style="flex:1;min-width:110px;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="stFollowing">0</strong><div class="small">Following</div></div>
+          <div style="flex:1;min-width:110px;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="stSupports">0</strong><div class="small">Support mila</div></div>
         </div>
         <h3 style="margin:16px 0 6px;font-size:15px">Aapne support kiye</h3>
         <div id="supGivenList" class="small"></div>
@@ -390,7 +402,7 @@ textarea{min-height:80px;resize:vertical}
   </div>
 </div>
 
-<!-- Ad break: pre-roll, mid-roll, post-roll -->
+<!-- Ad break -->
 <div id="adOverlay" class="ad-full hidden">
   <div class="ad-card">
     <div class="ad-label">ADVERTISEMENT</div>
@@ -400,7 +412,7 @@ textarea{min-height:80px;resize:vertical}
   </div>
 </div>
 
-<!-- Upload gate: ad + 10 seconds -->
+<!-- Upload gate -->
 <div id="gate" class="ad-full hidden">
   <div class="ad-card">
     <div class="ad-label">UPLOAD SE PEHLE</div>
@@ -457,16 +469,6 @@ function fmtCount(n, word){
   return s + " " + word + (n===1 ? "" : "s");
 }
 function normalizeUrl(raw){ try{ const u = new URL(String(raw||"").trim()); return (u.protocol==="https:"||u.protocol==="http:") ? u : null; }catch(e){ return null; } }
-
-/* State */
-let me = null, myHandle = "", started = false, signingUp = false;
-let postsCache = {}, gamesCache = {}, followingSet = new Set(), followersSet = new Set(), supportedSet = new Set(), likedSet = new Set();
-let handleCache = {};
-let filter = "all", query = "", currentWatch = null, fbRef = null, feedObserver = null, dmWith = null, dmRef = null;
-let previewInfo = null, composeShort = false, pendingUpload = null, gateTimerId = null, adTimerId = null, adOpen = false, adCb = null;
-let pl = freshPl();
-
-/* Helpers for ads */
 function adFrame(w, h, code){
   const f = document.createElement("iframe");
   f.width = w; f.height = h;
@@ -478,53 +480,92 @@ function adFrame(w, h, code){
 }
 function mountAd(slot, w, h, code){ slot.innerHTML = ""; slot.appendChild(adFrame(w, h, code)); }
 
+/* State */
+let me = null, myHandle = "", myName = "", myEmail = "", started = false, signingUp = false;
+let postsCache = {}, gamesCache = {}, followingSet = new Set(), followersSet = new Set(), supportedSet = new Set();
+let handleCache = {};
+let filter = "all", query = "", currentWatch = null, fbRef = null, feedObserver = null, dmWith = null, dmRef = null;
+let previewInfo = null, composeShort = false, pendingUpload = null, gateTimerId = null, adTimerId = null, adOpen = false, adCb = null;
+let pl = freshPl();
+
 /* ===== Auth ===== */
 let authMode = "login";
 function setAuthMode(m){
   authMode = m;
   $("tabLogin").classList.toggle("active", m === "login");
   $("tabSignup").classList.toggle("active", m === "signup");
+  $("fieldsLogin").classList.toggle("hidden", m !== "login");
+  $("fieldsSignup").classList.toggle("hidden", m !== "signup");
   $("authBtn").textContent = m === "login" ? "Login" : "Account banayein";
+  $("forgotBtn").classList.toggle("hidden", m !== "login");
   $("authMsg").textContent = "";
 }
 $("tabLogin").addEventListener("click", () => setAuthMode("login"));
 $("tabSignup").addEventListener("click", () => setAuthMode("signup"));
 const normHandle = v => String(v || "").trim().toLowerCase();
 const validHandle = h => /^[a-z0-9_]{3,20}$/.test(h);
-const emailFor = h => h + "@creatortube.app";
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function authMsg(t){ $("authMsg").textContent = t; }
 function friendlyErr(e){
   const c = (e && e.code) || "";
-  if (c.includes("wrong-password") || c.includes("invalid-credential") || c.includes("user-not-found") || c.includes("invalid-login")) return "Handle ya password galat hai.";
-  if (c.includes("email-already-in-use")) return "Ye handle le liya gaya hai.";
+  if (c.includes("wrong-password") || c.includes("invalid-credential") || c.includes("user-not-found") || c.includes("invalid-login")) return "Handle/email ya password galat hai.";
+  if (c.includes("email-already-in-use")) return "Ye email pehle se account mein use ho raha hai.";
+  if (c.includes("invalid-email")) return "Email sahi nahi hai.";
   if (c.includes("weak-password")) return "Password kam se kam 6 characters ka rakhein.";
   if (c.includes("too-many-requests")) return "Thodi der baad try karein.";
+  if (c.includes("operation-not-allowed")) return "Firebase mein Email/Password login ON karna baaki hai.";
   return (e && e.message) || "Kuch galat hua.";
 }
+/* Login: handle ya email. Handle ho to uska email handles mein se dhundhte hain. */
+async function emailFromIdentifier(id){
+  if (id.includes("@")) return id;
+  const h = normHandle(id);
+  const s = await db.ref("handles/"+h+"/email").once("value");
+  if (!s.exists()) throw {code:"auth/user-not-found"};
+  return s.val();
+}
 $("authBtn").addEventListener("click", async () => {
-  const h = normHandle($("aHandle").value), pw = $("aPass").value;
+  if (authMode === "login"){
+    const id = $("aId").value.trim(), pw = $("aPass").value;
+    if (!id || !pw) return authMsg("Handle ya email aur password dalein.");
+    authMsg("Login ho raha hai…");
+    try{
+      const email = await emailFromIdentifier(id);
+      await auth.signInWithEmailAndPassword(email, pw);
+    }catch(e){ authMsg(friendlyErr(e)); }
+    return;
+  }
+  const h = normHandle($("sHandle").value), name = $("sName").value.trim(), email = $("sEmail").value.trim(), pw = $("sPass").value;
   if (!validHandle(h)) return authMsg("Handle 3-20 characters ka ho: sirf chhote letters, numbers aur underscore.");
+  if (!name) return authMsg("Apna naam dalein.");
+  if (!validEmail(email)) return authMsg("Sahi email dalein.");
   if (pw.length < 6) return authMsg("Password kam se kam 6 characters ka ho.");
-  authMsg(authMode === "login" ? "Login ho raha hai…" : "Account ban raha hai…");
+  authMsg("Account ban raha hai…");
   try{
-    if (authMode === "login"){
-      await auth.signInWithEmailAndPassword(emailFor(h), pw);
-    } else {
-      const taken = await db.ref("handles/"+h).once("value");
-      if (taken.exists()) return authMsg("Ye handle le liya gaya hai. Koi aur handle chunein.");
-      signingUp = true;
-      const cred = await auth.createUserWithEmailAndPassword(emailFor(h), pw);
-      await db.ref("users/"+cred.user.uid).set({handle:h, createdAt:firebase.database.ServerValue.TIMESTAMP});
-      await db.ref("handles/"+h).set({uid:cred.user.uid});
-      signingUp = false;
-      enterApp(cred.user, h);
-    }
+    const taken = await db.ref("handles/"+h).once("value");
+    if (taken.exists()) return authMsg("Ye handle le liya gaya hai. Koi aur handle chunein.");
+    signingUp = true;
+    const cred = await auth.createUserWithEmailAndPassword(email, pw);
+    await db.ref("users/"+cred.user.uid).set({handle:h, name, createdAt:firebase.database.ServerValue.TIMESTAMP});
+    await db.ref("handles/"+h).set({uid:cred.user.uid, email});
+    signingUp = false;
+    enterApp(cred.user, h, name, email);
   }catch(e){
     signingUp = false;
+    if (auth.currentUser && !me){ try{ await auth.currentUser.delete(); }catch(err){ await auth.signOut(); } }
     authMsg(friendlyErr(e));
   }
 });
 $("aPass").addEventListener("keydown", e => { if (e.key === "Enter") $("authBtn").click(); });
+$("forgotBtn").addEventListener("click", async () => {
+  const id = $("aId").value.trim();
+  if (!id) return authMsg("Pehle handle ya email likhein.");
+  try{
+    const email = await emailFromIdentifier(id);
+    await auth.sendPasswordResetEmail(email);
+    authMsg("Reset link us email par bhej diya gaya hai. Email check karein.");
+  }catch(e){ authMsg(friendlyErr(e)); }
+});
 $("logoutBtn").addEventListener("click", async () => { await auth.signOut(); });
 
 auth.onAuthStateChanged(async user => {
@@ -534,17 +575,17 @@ auth.onAuthStateChanged(async user => {
     const snap = await db.ref("users/"+user.uid).once("value");
     const u = snap.val();
     if (!u){ await auth.signOut(); return showAuth("Ye account ka profile nahi mila."); }
-    enterApp(user, u.handle);
+    enterApp(user, u.handle, u.name || u.handle, user.email || "");
   }catch(e){ showAuth("Login ho gaya par data nahi aaya: " + e.message); }
 });
 function showAuth(msg){
-  me = null; myHandle = "";
+  me = null; myHandle = ""; myName = ""; myEmail = "";
   $("app").classList.add("hidden");
   $("authScreen").classList.remove("hidden");
   $("authMsg").textContent = msg || "";
 }
-function enterApp(user, handle){
-  me = user.uid; myHandle = handle;
+function enterApp(user, handle, name, email){
+  me = user.uid; myHandle = handle; myName = name || handle; myEmail = email || "";
   $("authScreen").classList.add("hidden");
   $("app").classList.remove("hidden");
   paintMe();
@@ -554,11 +595,12 @@ function enterApp(user, handle){
 function paintMe(){
   paintAvatar($("topAvatar"), me, myHandle);
   paintAvatar($("profAvatar"), me, myHandle);
+  $("profName").textContent = myName;
   $("profHandle").textContent = "@" + myHandle;
-  $("profId").textContent = "ID " + me.slice(0,7) + "…";
+  $("profEmail").textContent = myEmail;
 }
 
-/* Handles (show @name instead of random IDs) */
+/* Handles */
 function getHandle(uid){
   if (!uid) return "creator";
   if (uid === me) return myHandle;
@@ -569,14 +611,13 @@ function getHandle(uid){
 }
 const authorOf = p => p.handle || getHandle(p.uid) || "creator";
 
-/* ===== Listeners ===== */
+/* Listeners */
 function startListeners(){
   db.ref("creatorPosts").orderByChild("createdAt").limitToLast(300).on("value", s => { postsCache = s.val() || {}; renderAll(); });
   db.ref("creatorGames").limitToLast(200).on("value", s => { gamesCache = s.val() || {}; renderAll(); });
   db.ref("follows/"+me).on("value", s => { followingSet = new Set(Object.keys(s.val() || {})); renderAll(); });
   db.ref("followers/"+me).on("value", s => { followersSet = new Set(Object.keys(s.val() || {})); renderAll(); });
   db.ref("supportGiven/"+me).on("value", s => { supportedSet = new Set(Object.keys(s.val() || {})); renderAll(); });
-  db.ref("creatorLikes").on("value", () => {}, () => {});
   db.ref("globalChat").limitToLast(100).on("value", s => renderGlobalChat(s.val() || {}));
 }
 function renderAll(){
@@ -590,7 +631,7 @@ function renderAll(){
   if (currentWatch){ if (!postsCache[currentWatch]) showPage("home"); else paintWatchControls(currentWatch); }
 }
 
-/* ===== Navigation ===== */
+/* Navigation */
 const PAGES = ["home","shorts-list","games","friends","profile","watch","submit"];
 const pageEl = name => $(name === "shorts-list" ? "shortsListPage" : name + "Page");
 function showPage(name){
@@ -608,15 +649,14 @@ function showPage(name){
 }
 document.addEventListener("click", e => {
   const g = e.target.closest("[data-go]");
-  if (g){
-    const to = g.dataset.go;
-    if (g.dataset.filter !== undefined) setFilter(g.dataset.filter);
-    if (to === "home" && g.dataset.filter === undefined) setFilter("all");
-    if (to === "shorts-list") renderShortsGrid();
-    if (to === "games") renderGamesPage();
-    showPage(to);
-    if (to === "home") renderHome();
-  }
+  if (!g) return;
+  const to = g.dataset.go;
+  if (g.dataset.filter !== undefined) setFilter(g.dataset.filter);
+  if (to === "home" && g.dataset.filter === undefined) setFilter("all");
+  if (to === "shorts-list") renderShortsGrid();
+  if (to === "games") renderGamesPage();
+  showPage(to);
+  if (to === "home") renderHome();
 });
 $("brandBtn").addEventListener("click", () => { query = ""; $("searchInput").value = ""; setFilter("all"); renderHome(); showPage("home"); });
 function setFilter(f){ filter = f; document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("active", c.dataset.filter === f)); }
@@ -644,7 +684,7 @@ document.querySelectorAll("[data-compose]").forEach(b => b.addEventListener("cli
 }));
 $("globalChatBtn").addEventListener("click", () => { showPage("friends"); showFriendsTab("global"); });
 
-/* ===== Video link parsing ===== */
+/* Video link parsing */
 function getEmbedInfo(raw){
   const u = normalizeUrl(raw);
   if (!u) return {error:"Valid http ya https link dein."};
@@ -683,7 +723,7 @@ function parseAdTimes(desc){
 }
 function cleanDesc(desc){ return String(desc || "").split("\n").filter(l => !/^\s*ad\b/i.test(l)).join("\n").trim(); }
 
-/* ===== Player + ad breaks ===== */
+/* Player and ad breaks */
 function freshPl(){ return {type:null, iframe:null, video:null, times:[], shown:new Set(), endShown:false}; }
 function stopPlayer(){ $("playerBox").innerHTML = ""; dismissAdFull(); pl = freshPl(); }
 function ytCmd(func){ if (pl.iframe && pl.iframe.contentWindow) pl.iframe.contentWindow.postMessage(JSON.stringify({event:"command", func, args:[]}), "*"); }
@@ -783,7 +823,7 @@ function loadInstagramEmbed(){
   document.body.appendChild(s);
 }
 
-/* ===== Upload: preview, gate, publish ===== */
+/* Upload: preview, gate, publish */
 function checkPreview(){
   const info = getEmbedInfo($("videoUrl").value); previewInfo = info;
   const area = $("previewArea"); area.className = "notice" + (info.error ? " warn" : "");
@@ -836,7 +876,7 @@ async function doPublish(p){
   finally{ btn.disabled = false; btn.textContent = "Publish"; }
 }
 
-/* ===== Score, views, support, original, follow ===== */
+/* Score, views, support, original, follow */
 function bump(key, field, delta){ return db.ref("creatorPosts/"+key+"/"+field).transaction(v => Math.max(0, (v||0) + delta)); }
 async function recordView(key){
   if (!me || !key) return;
@@ -877,7 +917,7 @@ async function toggleFollow(uid){
 const isFriend = uid => followingSet.has(uid) && followersSet.has(uid);
 function friendIds(){ return [...followingSet].filter(u => followersSet.has(u)); }
 
-/* ===== Reports ===== */
+/* Report */
 async function reportPost(key){
   if (!me) return alert("Pehle login karein.");
   if (!confirm("Ye video report karna hai? Admin dekhega.")) return;
@@ -885,7 +925,7 @@ async function reportPost(key){
   catch(e){ alert("Aap is video ko pehle hi report kar chuke hain."); }
 }
 
-/* ===== Cards ===== */
+/* Cards */
 function thumbInner(p, info){
   if (info.type === "youtube") return '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+encodeURIComponent(info.id)+'/hqdefault.jpg">';
   return '<div class="ph" style="background:linear-gradient(135deg,'+colorFor(p.title)+',#222)">▶</div>';
@@ -911,7 +951,7 @@ function makeShortCard(key, p){
 function byBoostThenNew(a, b){ return (isBoosted(b[1]) - isBoosted(a[1])) || ((b[1].createdAt||0) - (a[1].createdAt||0)); }
 function shortsEntries(){ return Object.entries(postsCache).filter(([k,p]) => !!p.isShort).sort((a,b) => ((b[1].score||0) - (a[1].score||0)) || ((b[1].createdAt||0) - (a[1].createdAt||0))); }
 
-/* ===== Games ===== */
+/* Games */
 function gameLogo(g){ if (g.logo) return g.logo; const u = normalizeUrl(g.url); return u ? "https://www.google.com/s2/favicons?domain="+encodeURIComponent(u.hostname)+"&sz=128" : ""; }
 function allGames(){ return Object.entries({...gamesCache, ...BUILTIN_GAMES}).sort((a,b) => (b[1].builtin?1:0) - (a[1].builtin?1:0) || (b[1].createdAt||0) - (a[1].createdAt||0)); }
 function gameCardEl(g){
@@ -934,7 +974,7 @@ function renderGamesPage(){
   list.forEach(([k,g]) => grid.appendChild(gameCardEl(g)));
 }
 
-/* ===== Home feed ===== */
+/* Home feed */
 function renderHome(){
   const shelfWrap = $("shortsShelfWrap"), shelf = $("shortsShelf");
   const showShelf = filter === "all" && !query;
@@ -976,7 +1016,7 @@ function renderShortsGrid(){
   entries.forEach(([k,p]) => g.appendChild(makeShortCard(k,p)));
 }
 
-/* ===== Vertical feed (shorts / all). Native ad after every 4 items. ===== */
+/* Vertical feed, native ad after every 4 items */
 function nativeFeedItem(){
   const item = document.createElement("div"); item.className = "feed-item"; item.dataset.ad = "1";
   const box = document.createElement("div"); box.className = "feed-embed";
@@ -989,7 +1029,7 @@ function nativeFeedItem(){
 }
 function feedSide(k, p){
   const side = document.createElement("div"); side.className = "feed-side";
-  side.innerHTML = '<div><button data-sup>👍</button><span class="cnt">'+(p.supports||0)+'</span></div>'+
+  side.innerHTML = '<div><button data-sup class="'+(supportedSet.has(k)?'on':'')+'">👍</button><span class="cnt">'+(p.supports||0)+'</span></div>'+
     '<div><button data-share>↗</button>Share</div><div><button data-rep>⚠</button>Report</div><div><button data-fb>💬</button>Feedback</div>';
   side.querySelector("[data-sup]").addEventListener("click", e => { e.stopPropagation(); toggleSupport(k); });
   side.querySelector("[data-share]").addEventListener("click", e => { e.stopPropagation(); openShare(k); });
@@ -998,7 +1038,7 @@ function feedSide(k, p){
   return side;
 }
 function openFeed(startKey, mode){
-  let entries = mode === "shorts" ? shortsEntries() : Object.entries(postsCache).sort(byBoostThenNew);
+  let entries = mode === "shorts" ? shortsEntries() : Object.entries(postsCache).filter(([k,p]) => !p.isShort).sort(byBoostThenNew);
   if (!entries.length) return;
   if (!entries.some(([k]) => k === startKey)){ const p = postsCache[startKey]; if (p) entries = [[startKey,p], ...entries]; }
   const ov = $("feedOverlay"); ov.innerHTML = "";
@@ -1032,10 +1072,6 @@ function openFeed(startKey, mode){
   ov.querySelectorAll(".feed-item").forEach(i => feedObserver.observe(i));
   const target = ov.querySelector('[data-key="'+startKey+'"]');
   if (target) target.scrollIntoView({behavior:"auto", block:"start"});
-  ov.querySelectorAll("[data-sup]").forEach(() => {});
-  ov.querySelectorAll(".feed-item[data-key]").forEach(item => {
-    const b = item.querySelector("[data-sup]"); if (b) b.classList.toggle("on", supportedSet.has(item.dataset.key));
-  });
 }
 function closeFeed(){
   const ov = $("feedOverlay"); if (ov.classList.contains("hidden")) return;
@@ -1045,7 +1081,7 @@ function closeFeed(){
 }
 $("feedClose").addEventListener("click", closeFeed);
 
-/* ===== Watch page ===== */
+/* Watch page */
 function paintWatchControls(key){
   const p = postsCache[key] || {};
   $("wSupport").classList.toggle("on", supportedSet.has(key));
@@ -1112,11 +1148,11 @@ function openWatch(key){
   });
 }
 
-/* ===== Share (only to friends who follow you back) ===== */
+/* Share: only to friends */
 function openShare(key){
   const ids = friendIds();
   const list = $("shareList"); list.innerHTML = "";
-  if (!ids.length){ list.innerHTML = '<div class="small">Abhi koi friend nahi hai. Kisi ko follow karein aur wo aapko follow back kare.</div>'; }
+  if (!ids.length) list.innerHTML = '<div class="small">Abhi koi friend nahi hai. Kisi ko follow karein aur wo aapko follow back kare.</div>';
   ids.forEach(uid => {
     const r = document.createElement("div"); r.className = "row";
     r.innerHTML = '<div class="avatar" style="width:36px;height:36px"></div><div class="grow"><strong>@'+esc(getHandle(uid)||"…")+'</strong></div><button class="btn blue sm">Bhejein</button>';
@@ -1130,7 +1166,7 @@ function openShare(key){
   $("shareSheet").classList.remove("hidden");
 }
 
-/* ===== Friends page: friends and direct chat ===== */
+/* Friends page */
 function showFriendsTab(which){
   $("tabFriends").classList.toggle("active", which === "friends");
   $("tabGlobal").classList.toggle("active", which === "global");
@@ -1219,7 +1255,7 @@ async function sendChat(){
   catch(e){ alert("Message nahi gaya: "+e.message); }
 }
 
-/* ===== Profile ===== */
+/* Profile and settings */
 const settings = {dark:true, compact:false, autoplay:false, pinned:true};
 try { Object.assign(settings, JSON.parse(localStorage.getItem("ct_settings")||"{}")); } catch(e){}
 function saveSettings(){ try{ localStorage.setItem("ct_settings", JSON.stringify(settings)); }catch(e){} }
@@ -1247,9 +1283,8 @@ async function renderProfile(){
   $("stSupports").textContent = mine.reduce((s,[k,p]) => s + (p.supports||0), 0);
   listHandles([...followersSet], $("followersList"));
   listHandles([...followingSet], $("followingList"));
-  const given = [...supportedSet].map(k => postsCache[k] ? authorOf(postsCache[k]) : null).filter(Boolean);
-  $("supGivenList").textContent = given.length ? "" : "Abhi koi support nahi.";
-  listHandles([...new Set(given)].map(h => h), $("supGivenList")); // shows creator handles
+  const givenCreators = [...supportedSet].map(k => postsCache[k] ? postsCache[k].uid : null).filter(Boolean);
+  listHandles([...new Set(givenCreators)], $("supGivenList"));
   const gotIds = new Set();
   for (const [k] of mine){
     try{ const s = await db.ref("creatorSupports/"+k).once("value"); Object.keys(s.val() || {}).forEach(u => gotIds.add(u)); }catch(e){}
@@ -1257,7 +1292,7 @@ async function renderProfile(){
   listHandles([...gotIds], $("supGotList"));
 }
 
-/* ===== Start ===== */
+/* Start */
 applySettings();
 mountAd($("adTop"), 320, 50, AD_320x50);
 renderGamesShelf();
