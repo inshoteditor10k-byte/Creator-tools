@@ -42,10 +42,13 @@ body.mini .side-sep,body.mini .side-foot{display:none}
 .chip{background:var(--bg2);padding:0 12px;height:32px;border-radius:8px;white-space:nowrap;font-weight:500;flex:none}.chip:hover{background:var(--hover)}
 .chip.active{background:var(--text);color:var(--bg)}
 
+.ad-box{display:flex;justify-content:center;margin:10px 0;overflow:hidden}
+.ad-label{font-size:10px;color:var(--muted);text-align:center;margin-bottom:2px;letter-spacing:.5px}
+
 .pinned{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:12px;padding:12px 16px;margin:4px 0 20px;flex-wrap:wrap}
 .pinned .ptxt{flex:1;min-width:200px}.pinned strong{display:block;font-size:15px;margin-bottom:2px}
 .btn{background:var(--text);color:var(--bg);padding:0 16px;height:36px;border-radius:18px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.btn.blue{background:var(--blue);color:#0f0f0f}.btn.gray{background:var(--bg2);color:var(--text)}.btn.gray:hover{background:var(--hover)}.btn.red{background:#cc0000;color:#fff}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.blue{background:var(--blue);color:#0f0f0f}.btn.gray{background:var(--bg2);color:var(--text)}.btn.gray:hover{background:var(--hover)}.btn.red{background:#cc0000;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
 
 .shelf-title{font-size:18px;font-weight:700;margin:6px 0 12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
 .shelf{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:28px}
@@ -69,6 +72,7 @@ body.mini .side-sep,body.mini .side-foot{display:none}
 body.compact .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:1500px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}body.compact .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:1100px){.grid,body.compact .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid .native-slot{grid-column:1/-1;display:flex;justify-content:center;min-height:120px}
 .card{cursor:pointer;min-width:0}
 .thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}
 .thumb img,.thumb .ph{width:100%;height:100%;object-fit:cover;display:block}
@@ -107,6 +111,13 @@ body.compact .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
 .feed-side button{background:rgba(255,255,255,.15);width:48px;height:48px;border-radius:50%;font-size:19px;display:grid;place-items:center;margin:0 auto 4px}
 .feed-side button.liked{background:var(--blue);color:#000}
 .feed-close{position:fixed;top:12px;left:12px;z-index:101;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px;display:grid;place-items:center}
+
+/* Upload gate (ad + 10 second timer) */
+.gate-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px}
+.gate{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:360px;text-align:center}
+.gate h3{margin:0 0 4px;font-size:17px}
+.gate .timer{font-size:13px;color:var(--muted);margin:8px 0 10px;min-height:18px}
+.gate .actions{display:flex;gap:10px;justify-content:center;margin-top:12px}
 
 .panel{max-width:720px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
 .panel h2{margin:0 0 10px;font-size:20px}
@@ -198,6 +209,7 @@ textarea{min-height:90px;resize:vertical}
       <button class="chip" data-filter="mine">My videos</button>
     </div>
     <div class="page">
+      <div class="ad-box" id="adTop"></div>
       <div class="pinned" id="pinnedGame">
         <div style="font-size:26px">🎮</div>
         <div class="ptxt"><strong>📌 Pinned for every creator — Click &amp; Play</strong><span class="small">Play more time. External game-page play duration cannot be verified reliably by this website.</span></div>
@@ -273,6 +285,7 @@ textarea{min-height:90px;resize:vertical}
       <div>
         <div class="player" id="playerBox"></div>
         <div class="small hidden" id="wNote" style="margin-top:6px">Agar video yahan na chale to "Original ↗" se kholein.</div>
+        <div class="ad-box" id="adWatch"></div>
         <div class="w-title" id="wTitle"></div>
         <div class="w-row">
           <div class="avatar" id="wAvatar"></div>
@@ -299,6 +312,21 @@ textarea{min-height:90px;resize:vertical}
   </section>
 </main>
 
+<!-- Upload gate: ad shows, 10 second timer, then Upload continue -->
+<div id="gate" class="gate-bg hidden">
+  <div class="gate">
+    <h3>Upload se pehle ek chhota ad</h3>
+    <div class="small">Upload ke liye 10 second ruk jayein</div>
+    <div class="ad-label">ADVERTISEMENT</div>
+    <div class="ad-box" id="gateAd"></div>
+    <div class="timer" id="gateTimer">10 second baaki…</div>
+    <div class="actions">
+      <button class="btn gray hidden" id="gateClose">✕ Band karein</button>
+      <button class="btn blue" id="gateContinue" disabled>Upload continue</button>
+    </div>
+  </div>
+</div>
+
 <div id="feedOverlay" class="feed-ov hidden"></div>
 <button id="feedClose" class="feed-close hidden" aria-label="Close">✕</button>
 
@@ -324,8 +352,15 @@ const firebaseConfig = {
   messagingSenderId: "193984590932",
   appId: "1:193984590932:web:218ec458861dd76a8ae9c1"
 };
-let auth, db, currentUser = null, postsCache = {}, gamesCache = {}, reportsCache = {}, likedSet = new Set();
+
+/* Ad codes. Each ad runs inside its own iframe so the codes never overwrite each other. */
+const AD_300x250 = '<script>atOptions={\'key\':\'2c087fd15d16928029bb7444ca234db1\',\'format\':\'iframe\',\'height\':250,\'width\':300,\'params\':{}};<\/script><script data-cfasync="false" src="https://bicea.org/22/2c087fd15d16928029bb7444ca234db1"><\/script>';
+const AD_320x50  = '<script>atOptions={\'key\':\'59e10ed62c8fa5ef761752e131b75d89\',\'format\':\'iframe\',\'height\':50,\'width\':320,\'params\':{}};<\/script><script data-cfasync="false" src="https://bicea.org/22/59e10ed62c8fa5ef761752e131b75d89"><\/script>';
+const AD_NATIVE = '<script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/7e9821fa0029bab7c1f00e294e8ed098"><\/script><div id="container-7e9821fa0029bab7c1f00e294e8ed098"><\/div>';
+
+let auth, db, currentUser = null, postsCache = {}, gamesCache = {}, likedSet = new Set();
 let previewInfo = null, filter = "all", query = "", currentWatch = null, fbRef = null, feedObserver = null;
+let pendingUpload = null, gateTimerId = null;
 const BUILTIN_GAMES = {"builtin-playgama": {title:"Click & Play", url:"https://playgama.ai/play/d2xhfcgdsj4w6o", builtin:true, createdAt:0}};
 const $ = id => document.getElementById(id);
 const safeText = v => String(v || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -345,6 +380,22 @@ function fmtCount(n, word){
   return s + " " + word + (n===1 ? "" : "s");
 }
 function normalizeUrl(raw){ try{ const u = new URL(String(raw||"").trim()); return (u.protocol==="https:"||u.protocol==="http:") ? u : null; }catch(e){ return null; } }
+
+/* Ad helper: an isolated iframe with the ad code inside */
+function adFrame(w, h, code){
+  const f = document.createElement("iframe");
+  f.width = w; f.height = h;
+  f.setAttribute("scrolling","no");
+  f.setAttribute("frameborder","0");
+  f.style.cssText = "border:0;display:block;background:transparent;max-width:100%";
+  f.setAttribute("sandbox","allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms");
+  f.srcdoc = '<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;background:transparent;overflow:hidden}</style></head><body>'+code+'</body></html>';
+  return f;
+}
+function mountAd(slot, w, h, code){
+  slot.innerHTML = "";
+  slot.appendChild(adFrame(w, h, code));
+}
 
 /* Settings */
 const defaults = {dark:true, compact:false, autoplay:false, pinned:true};
@@ -373,7 +424,7 @@ const pageEl = name => $(name === "shorts-list" ? "shortsListPage" : name + "Pag
 function showPage(name){
   closeFeed();
   PAGES.forEach(p => pageEl(p).classList.toggle("hidden", p !== name));
-  if (name !== "watch") { $("playerBox").innerHTML = ""; if (fbRef){ fbRef.off(); fbRef = null; } currentWatch = null; }
+  if (name !== "watch") { $("playerBox").innerHTML = ""; $("adWatch").innerHTML = ""; if (fbRef){ fbRef.off(); fbRef = null; } currentWatch = null; }
   const activeKey = name === "home" ? (filter === "mine" ? "mine" : filter === "shorts" ? "shorts" : "home") : name === "shorts-list" ? "shorts" : name;
   document.querySelectorAll(".side-item,.bottomnav button").forEach(b => {
     const k = b.dataset.filter === "mine" ? "mine" : b.dataset.filter === "shorts" ? "shorts" : b.dataset.page === "home" ? "home" : b.dataset.page;
@@ -427,10 +478,9 @@ function getEmbedInfo(raw){
   if (/\.(mp4|webm|ogg|mov)$/i.test(u.pathname)) return {type:"direct", url:u.href};
   return {type:"external", url:u.href, host};
 }
-function platKey(info){ return info.type; }
 function platLabel(info){ return {youtube:"YouTube",instagram:"Instagram",vimeo:"Vimeo",direct:"Video",external:"Link"}[info.type] || "Link"; }
 
-/* Player: one function used by watch page and feed */
+/* Player */
 function mountPlayer(box, info, autoplay){
   box.innerHTML = "";
   if (info.error){ box.innerHTML = '<div class="embed-note">'+safeText(info.error)+'</div>'; return; }
@@ -475,6 +525,39 @@ function checkPreview(){
 }
 $("previewBtn").addEventListener("click", checkPreview);
 $("videoUrl").addEventListener("input", () => { previewInfo = null; $("previewArea").className = "notice"; $("previewArea").textContent = "Link badla. Preview dobara check karein."; });
+
+/* Upload gate */
+function openGate(payload){
+  pendingUpload = payload;
+  $("gate").classList.remove("hidden");
+  mountAd($("gateAd"), 300, 250, AD_300x250);
+  let n = 10;
+  $("gateTimer").textContent = n + " second baaki…";
+  $("gateContinue").disabled = true;
+  $("gateClose").classList.add("hidden");
+  clearInterval(gateTimerId);
+  gateTimerId = setInterval(() => {
+    n--;
+    if (n > 0){ $("gateTimer").textContent = n + " second baaki…"; return; }
+    clearInterval(gateTimerId);
+    $("gateTimer").textContent = "Ab aap upload kar sakte hain.";
+    $("gateContinue").disabled = false;
+    $("gateClose").classList.remove("hidden");
+  }, 1000);
+}
+function closeGate(){
+  clearInterval(gateTimerId);
+  $("gate").classList.add("hidden");
+  $("gateAd").innerHTML = "";
+  pendingUpload = null;
+}
+$("gateClose").addEventListener("click", closeGate);
+$("gateContinue").addEventListener("click", async () => {
+  if (!pendingUpload) return closeGate();
+  const payload = pendingUpload;
+  closeGate();
+  await doPublish(payload);
+});
 
 /* Views, likes, reports */
 async function recordView(key){
@@ -581,7 +664,7 @@ function renderGamesPage(){
   list.forEach(([k,g]) => grid.appendChild(gameCardEl(g)));
 }
 
-/* Feed rendering */
+/* Feed rendering (native ad after every 6 videos) */
 function renderHome(){
   const shelfWrap = $("shortsShelfWrap"), shelf = $("shortsShelf");
   const showShelf = filter === "all" && !query;
@@ -607,7 +690,16 @@ function renderHome(){
     return;
   }
   if (filter === "shorts"){ list.innerHTML=""; entries.forEach(([k,p]) => list.appendChild(makeShortCard(k,p))); return; }
-  entries.forEach(([k,p]) => list.appendChild(makeCard(k,p)));
+  entries.forEach(([k,p], i) => {
+    list.appendChild(makeCard(k,p));
+    if ((i+1) % 6 === 0){
+      const slot = document.createElement("div"); slot.className = "native-slot";
+      const inner = document.createElement("div"); inner.style.cssText = "width:100%;max-width:640px";
+      slot.appendChild(inner);
+      mountAd(inner, "100%", 280, AD_NATIVE);
+      list.appendChild(slot);
+    }
+  });
 }
 function renderShortsGrid(){
   const g = $("shortsGrid"); g.innerHTML = "";
@@ -642,7 +734,7 @@ function loadMyLikes(){
   }, () => {});
 }
 
-/* Vertical feed (shorts or all videos) */
+/* Vertical feed (no ads here, so viewing stays smooth) */
 function openFeed(startKey, mode){
   let entries = mode === "shorts" ? shortsEntries() : sortedEntries();
   if (!entries.length) return;
@@ -702,6 +794,7 @@ function openWatch(key){
   currentWatch = key;
   const info = getEmbedInfo(p.url || "");
   mountPlayer($("playerBox"), info, settings.autoplay);
+  mountAd($("adWatch"), 300, 250, AD_300x250);
   $("wNote").classList.toggle("hidden", !(info.type === "external" || info.type === "direct"));
   recordView(key);
   $("wTitle").textContent = p.title || "Untitled video";
@@ -745,22 +838,25 @@ function openWatch(key){
   });
 }
 
-/* Publish */
-$("publishBtn").addEventListener("click", async () => {
+/* Publish: validate first, then the upload gate (ad + 10 seconds), then save */
+$("publishBtn").addEventListener("click", () => {
   if (!currentUser) return alert("Please wait, connecting…");
   const title = $("videoTitle").value.trim(), url = $("videoUrl").value.trim(), description = $("videoDescription").value.trim();
   if (!title) return alert("Video title dalein.");
   const info = getEmbedInfo(url); if (info.error) return alert(info.error);
   if (!previewInfo || normalizeUrl($("videoUrl").value)?.href !== normalizeUrl(url)?.href){ if (!checkPreview()) return; }
+  openGate({title, url: info.url, description, platform: info.type, isShort: $("isShort").checked});
+});
+async function doPublish(payload){
   const btn = $("publishBtn"); btn.disabled = true; btn.textContent = "Publishing…";
   try{
-    await db.ref("creatorPosts").push({uid:currentUser.uid, title, url:info.url, description, platform:info.type, isShort:$("isShort").checked, views:0, likes:0, createdAt:firebase.database.ServerValue.TIMESTAMP});
+    await db.ref("creatorPosts").push({uid:currentUser.uid, title:payload.title, url:payload.url, description:payload.description, platform:payload.platform, isShort:payload.isShort, views:0, likes:0, createdAt:firebase.database.ServerValue.TIMESTAMP});
     $("videoTitle").value = ""; $("videoUrl").value = ""; $("videoDescription").value = ""; $("isShort").checked = false; previewInfo = null;
     $("previewArea").className = "notice"; $("previewArea").textContent = "Post ho gaya.";
     setFilter("all"); renderHome(); showPage("home");
   }catch(e){ alert("Publish fail: "+e.message); }
   finally{ btn.disabled = false; btn.textContent = "Publish link"; }
-});
+}
 
 /* Chat */
 function loadChat(){
@@ -800,6 +896,7 @@ function updateProfile(){
 /* Start */
 async function start(){
   applySettings();
+  mountAd($("adTop"), 320, 50, AD_320x50);
   renderGamesShelf();
   try{
     firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.database();
