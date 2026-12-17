@@ -6,327 +6,406 @@
 <meta name="theme-color" content="#0f0f0f">
 <title>CreatorTube</title>
 <style>
-:root{--bg:#0f0f0f;--bg2:#272727;--hover:#3f3f3f;--text:#f1f1f1;--muted:#aaa;--line:#303030;--accent:#ff0033;--blue:#3ea6ff;--card:#181818}
+:root{--bg:#0f0f0f;--bg2:#272727;--hover:#3f3f3f;--text:#f1f1f1;--muted:#aaa;--line:#303030;--accent:#ff0033;--blue:#3ea6ff;--card:#181818;--gold:#f5b700}
 :root[data-theme="light"]{--bg:#fff;--bg2:#f2f2f2;--hover:#e5e5e5;--text:#0f0f0f;--muted:#606060;--line:#e0e0e0;--card:#fff}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
 button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}a{color:inherit;text-decoration:none}
 .hidden{display:none!important}.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}
 
-.topbar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--bg);display:flex;align-items:center;gap:10px;padding:0 12px;z-index:50}
-.tb-left{display:flex;align-items:center;gap:6px;flex:none}
-.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none}.icon-btn:hover{background:var(--hover)}
-.brand{display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px;letter-spacing:-.4px;white-space:nowrap}
+/* Auth */
+.auth{position:fixed;inset:0;background:var(--bg);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.auth-card{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.auth-card h1{margin:0 0 4px;font-size:22px;display:flex;align-items:center;gap:8px}
+.auth-tabs{display:flex;gap:8px;margin:14px 0}
+.auth-tabs button{flex:1;height:36px;border-radius:10px;background:var(--bg2)}
+.auth-tabs button.active{background:var(--text);color:var(--bg);font-weight:600}
+.field{display:grid;gap:6px;margin:10px 0}.field label{font-weight:600;font-size:13px}
+.field input,.field textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;outline:0}
+.field input:focus,.field textarea:focus{border-color:var(--blue)}
+textarea{min-height:80px;resize:vertical}
+.msg{color:#f7d7a0;font-size:13px;min-height:18px;margin-top:8px}
+
+/* Top bar */
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--bg);display:flex;align-items:center;gap:8px;padding:0 12px;z-index:50}
+.brand{display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px;letter-spacing:-.4px;white-space:nowrap;cursor:pointer;flex:none}
 .logo{width:30px;height:22px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:11px;flex:none}
-.tb-mid{flex:1;min-width:0;max-width:640px;display:flex;margin:0 auto}
+.tb-mid{flex:1;min-width:0;max-width:600px;display:flex;margin:0 auto}
 .search{flex:1;min-width:0;display:flex;border:1px solid var(--line);border-radius:40px 0 0 40px;background:var(--bg);padding:0 14px;align-items:center}
 .search input{flex:1;min-width:0;background:none;border:0;outline:0;height:38px}
 .search:focus-within{border-color:var(--blue)}
-.search-btn{width:60px;flex:none;border:1px solid var(--line);border-left:0;border-radius:0 40px 40px 0;background:var(--bg2);font-size:16px}
-.tb-right{display:flex;align-items:center;gap:4px;flex:none}
-.create-btn{display:flex;align-items:center;gap:6px;background:var(--bg2);border-radius:18px;padding:0 12px;height:36px;font-weight:500;white-space:nowrap}.create-btn:hover{background:var(--hover)}
-.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:14px;flex:none;cursor:pointer;overflow:hidden}
+.search-btn{width:56px;flex:none;border:1px solid var(--line);border-left:0;border-radius:0 40px 40px 0;background:var(--bg2);font-size:15px}
+.tb-right{display:flex;align-items:center;gap:6px;flex:none}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;flex:none;background:var(--bg2)}.icon-btn:hover{background:var(--hover)}
+.plus-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:300;background:var(--bg2)}
+.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:14px;flex:none;cursor:pointer;overflow:hidden}
 
-.sidebar{position:fixed;top:56px;left:0;bottom:0;width:240px;padding:12px;overflow-y:auto;background:var(--bg);z-index:40}
-.side-item{display:flex;align-items:center;gap:20px;width:100%;padding:0 12px;height:40px;border-radius:10px;font-size:14px;text-align:left}
-.side-item .ic{font-size:19px;width:24px;text-align:center}.side-item:hover{background:var(--hover)}.side-item.active{background:var(--bg2);font-weight:600}
-.side-sep{border-top:1px solid var(--line);margin:12px 0}.side-foot{padding:10px 12px;font-size:12px;color:var(--muted)}
-body.mini .sidebar{width:72px;padding:4px}
-body.mini .side-item{flex-direction:column;height:74px;justify-content:center;gap:6px;font-size:10px;padding:0}
-body.mini .side-sep,body.mini .side-foot{display:none}
-.main{margin-left:240px;padding-top:56px;min-height:100vh}body.mini .main{margin-left:72px}
-.page{padding:0 24px 40px}
+/* Sidebar */
+.sidebar{position:fixed;top:56px;left:0;bottom:0;width:220px;padding:12px;overflow-y:auto;background:var(--bg);z-index:40}
+.side-item{display:flex;align-items:center;gap:18px;width:100%;padding:0 12px;height:40px;border-radius:10px;font-size:14px;text-align:left}
+.side-item .ic{font-size:18px;width:24px;text-align:center}.side-item:hover{background:var(--hover)}.side-item.active{background:var(--bg2);font-weight:600}
+.side-sep{border-top:1px solid var(--line);margin:12px 0}
+.main{margin-left:220px;padding-top:56px;min-height:100vh}
+.page{padding:0 20px 40px}
 
-.chips{position:sticky;top:56px;background:var(--bg);z-index:30;display:flex;gap:12px;padding:12px 24px;overflow-x:auto;scrollbar-width:none}
+.chips{position:sticky;top:56px;background:var(--bg);z-index:30;display:flex;gap:10px;padding:10px 20px;overflow-x:auto;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.chip{background:var(--bg2);padding:0 12px;height:32px;border-radius:8px;white-space:nowrap;font-weight:500;flex:none}.chip:hover{background:var(--hover)}
+.chip{background:var(--bg2);padding:0 12px;height:32px;border-radius:8px;white-space:nowrap;font-weight:500;flex:none}
 .chip.active{background:var(--text);color:var(--bg)}
 
-.ad-box{display:flex;justify-content:center;margin:10px 0;overflow:hidden}
-.ad-label{font-size:10px;color:var(--muted);text-align:center;margin-bottom:2px;letter-spacing:.5px}
+.pinned{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:12px;padding:12px 14px;margin:6px 0 18px;flex-wrap:wrap}
+.pinned .ptxt{flex:1;min-width:180px}.pinned strong{display:block;font-size:14px;margin-bottom:2px}
+.btn{background:var(--text);color:var(--bg);padding:0 14px;height:36px;border-radius:18px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn.blue{background:var(--blue);color:#0f0f0f}.btn.gray{background:var(--bg2);color:var(--text)}.btn.gray:hover{background:var(--hover)}.btn.red{background:#cc0000;color:#fff}.btn.on{background:var(--blue);color:#0f0f0f}.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{height:30px;padding:0 10px;font-size:12px}
 
-.pinned{display:flex;align-items:center;gap:14px;background:var(--bg2);border-radius:12px;padding:12px 16px;margin:4px 0 20px;flex-wrap:wrap}
-.pinned .ptxt{flex:1;min-width:200px}.pinned strong{display:block;font-size:15px;margin-bottom:2px}
-.btn{background:var(--text);color:var(--bg);padding:0 16px;height:36px;border-radius:18px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
-.btn.blue{background:var(--blue);color:#0f0f0f}.btn.gray{background:var(--bg2);color:var(--text)}.btn.gray:hover{background:var(--hover)}.btn.red{background:#cc0000;color:#fff}.btn:disabled{opacity:.45;cursor:not-allowed}
-
-.shelf-title{font-size:18px;font-weight:700;margin:6px 0 12px;display:flex;align-items:center;gap:8px;justify-content:space-between}
-.shelf{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:28px}
+.shelf-title{font-size:17px;font-weight:700;margin:6px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.shelf{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:22px}
 .shelf::-webkit-scrollbar{display:none}
-.short-card{flex:none;width:170px;cursor:pointer}
+.short-card{flex:none;width:150px;cursor:pointer}
 .short-thumb{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#222}
 .short-thumb img,.short-thumb .ph{width:100%;height:100%;object-fit:cover;display:block}
-.short-thumb .ph{display:grid;place-items:center;font-size:34px;color:#fff}
+.short-thumb .ph{display:grid;place-items:center;font-size:30px;color:#fff}
 .short-thumb .views{position:absolute;left:8px;bottom:8px;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 3px #000}
-.short-card .t{font-weight:600;font-size:14px;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.short-card .t{font-weight:600;font-size:13px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 
-.game-card{flex:none;width:200px;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.game-card{flex:none;width:170px;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .game-card:hover{background:var(--hover)}
-.game-logo{width:64px;height:64px;border-radius:16px;overflow:hidden;background:var(--bg2);display:grid;place-items:center;font-size:28px;flex:none}
+.game-logo{width:56px;height:56px;border-radius:14px;overflow:hidden;background:var(--bg2);display:grid;place-items:center;font-size:24px;flex:none}
 .game-logo img{width:100%;height:100%;object-fit:cover}
-.game-title{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:24px}
+.game-title{font-weight:700;font-size:14px;line-height:1.3;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.games-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:22px}
 .games-grid .game-card{width:auto}
 
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 16px}
-body.compact .grid{grid-template-columns:repeat(5,minmax(0,1fr))}
-@media(max-width:1500px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}body.compact .grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:1100px){.grid,body.compact .grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 14px}
+@media(max-width:1500px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .grid .native-slot{grid-column:1/-1;display:flex;justify-content:center;min-height:120px}
 .card{cursor:pointer;min-width:0}
 .thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}
 .thumb img,.thumb .ph{width:100%;height:100%;object-fit:cover;display:block}
-.thumb .ph{display:grid;place-items:center;font-size:34px;color:#fff}
-.thumb .plat{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;font-size:12px;padding:1px 5px;border-radius:4px}
-.card-info{display:flex;gap:12px;margin-top:12px}
-.card-title{font-weight:600;font-size:15px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.card-meta{font-size:13px;color:var(--muted);margin-top:3px}
-.empty{text-align:center;padding:60px 15px;color:var(--muted);grid-column:1/-1}
-.notice{padding:12px 14px;border-radius:10px;background:var(--bg2);font-size:13px;margin:12px 0}.notice.warn{background:#3b2b19;color:#f7d7a0}
+.thumb .ph{display:grid;place-items:center;font-size:30px;color:#fff}
+.boost-tag{position:absolute;left:6px;top:6px;background:var(--gold);color:#000;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px}
+.card-info{display:flex;gap:10px;margin-top:10px}
+.card-title{font-weight:600;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card-meta{font-size:12px;color:var(--muted);margin-top:3px}
+.empty{text-align:center;padding:50px 15px;color:var(--muted);grid-column:1/-1}
+.notice{padding:11px 13px;border-radius:10px;background:var(--bg2);font-size:13px;margin:10px 0}.notice.warn{background:#3b2b19;color:#f7d7a0}
 :root[data-theme="light"] .notice.warn{background:#fff3d6;color:#6b4a00}
 
-.watch{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;padding:24px}
+.ad-box{display:flex;justify-content:center;margin:8px 0;overflow:hidden}
+.ad-label{font-size:10px;color:var(--muted);text-align:center;margin-bottom:2px;letter-spacing:.5px}
+
+.watch{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;padding:20px}
 .player{background:#000;border-radius:12px;overflow:hidden;display:grid;place-items:center;min-height:200px}
 .player iframe,.player video{width:100%;aspect-ratio:16/9;border:0;display:block;background:#000}
 .player blockquote{margin:0!important;min-width:0!important;width:100%!important}
 .player .instagram-media{margin:0 auto!important;max-width:540px!important;min-width:0!important;width:100%!important}
-.embed-note{padding:22px;text-align:center;color:#aaa}
-.w-title{font-size:20px;font-weight:700;margin:12px 0 8px;overflow-wrap:anywhere}
-.w-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.w-row .grow{flex:1;min-width:140px}
-.desc{background:var(--bg2);border-radius:12px;padding:12px;margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}
-.fb-title{font-size:18px;font-weight:700;margin:24px 0 12px}
-.fb-form{display:flex;gap:12px}.fb-form textarea{flex:1;background:none;border:0;border-bottom:1px solid var(--line);outline:0;resize:none;min-height:40px;padding:6px 0}.fb-form textarea:focus{border-color:var(--text)}
-.fb-item{display:flex;gap:12px;margin:16px 0}
-.up-item{display:flex;gap:8px;margin-bottom:10px;cursor:pointer}.up-item .thumb{width:168px;flex:none;border-radius:8px}.up-item .card-title{font-size:14px}
+.embed-note{padding:20px;text-align:center;color:#aaa}
+.w-title{font-size:19px;font-weight:700;margin:12px 0 8px;overflow-wrap:anywhere}
+.w-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.w-row .grow{flex:1;min-width:120px}
+.desc{background:var(--bg2);border-radius:12px;padding:12px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-title{font-size:17px;font-weight:700;margin:22px 0 10px}
+.fb-form{display:flex;gap:10px}.fb-form textarea{flex:1;background:none;border:0;border-bottom:1px solid var(--line);outline:0;resize:none;min-height:36px;padding:6px 0}
+.fb-item{display:flex;gap:10px;margin:12px 0;overflow-wrap:anywhere}
+.up-item{display:flex;gap:8px;margin-bottom:10px;cursor:pointer}.up-item .thumb{width:160px;flex:none;border-radius:8px}.up-item .card-title{font-size:13px}
 @media(max-width:1000px){.watch{grid-template-columns:1fr;padding:0 0 20px}.player{border-radius:0}.watch>div>*:not(.player){margin-left:12px;margin-right:12px}}
 
-/* Full-screen ad break (pre-roll, mid-roll, post-roll, and upload gate use the same look) */
+/* Full-screen ad break */
 .ad-full{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px}
 .ad-card{text-align:center;width:100%;max-width:340px}
-.ad-card .btn{margin-top:14px;min-width:150px}
-.ad-card .ad-skip-note{font-size:12px;color:#aaa;margin-top:8px}
+.ad-card .btn{margin-top:12px;min-width:150px}
+.ad-note{font-size:12px;color:#aaa;margin-top:8px}
 
+/* Vertical feed */
 .feed-ov{position:fixed;inset:0;background:#000;z-index:100;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
 .feed-item{height:100vh;height:100dvh;scroll-snap-align:start;position:relative;display:grid;place-items:center;background:#000}
 .feed-embed{width:min(100vw,calc(100dvh * 9 / 16));height:min(100dvh,calc(100vw * 16 / 9));background:#000;display:grid;place-items:center}
 .feed-embed iframe,.feed-embed video{width:100%;height:100%;border:0;display:block;object-fit:contain;background:#000}
 .feed-embed .embed-note{color:#fff}
 .feed-meta{position:absolute;left:14px;bottom:24px;right:80px;color:#fff;text-shadow:0 1px 3px #000}
-.feed-meta .t{font-weight:700;font-size:16px;overflow-wrap:anywhere}
-.feed-side{position:absolute;right:12px;bottom:40px;display:flex;flex-direction:column;gap:16px;color:#fff;text-align:center;font-size:12px}
-.feed-side button{background:rgba(255,255,255,.15);width:48px;height:48px;border-radius:50%;font-size:19px;display:grid;place-items:center;margin:0 auto 4px}
-.feed-side button.liked{background:var(--blue);color:#000}
+.feed-meta .t{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.feed-side{position:absolute;right:10px;bottom:40px;display:flex;flex-direction:column;gap:14px;color:#fff;text-align:center;font-size:11px}
+.feed-side button{background:rgba(255,255,255,.15);width:46px;height:46px;border-radius:50%;font-size:18px;display:grid;place-items:center;margin:0 auto 3px}
+.feed-side button.on{background:var(--blue);color:#000}
 .feed-close{position:fixed;top:12px;left:12px;z-index:101;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px;display:grid;place-items:center}
 
-.panel{max-width:720px;margin:24px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
-.panel h2{margin:0 0 10px;font-size:20px}
-.field{display:grid;gap:6px;margin:14px 0}.field label{font-weight:600;font-size:13px}
-.field input,.field textarea,.field select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px;outline:0}
-.field input:focus,.field textarea:focus{border-color:var(--blue)}
-textarea{min-height:90px;resize:vertical}
-.check{display:flex;gap:10px;align-items:flex-start;margin:14px 0;font-size:14px}.check input{margin-top:3px;width:18px;height:18px}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-.stat{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
-.setting{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line)}
+/* Sheets (upload menu, share, chat) */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:120;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:85vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px}
+@media(min-width:760px){.sheet-bg{align-items:center}.sheet{border-radius:16px}}
+.sheet h2{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between;align-items:center}
+.menu-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px;border-radius:12px;background:var(--bg2);margin-bottom:8px;text-align:left;font-weight:600}
+.menu-btn:hover{background:var(--hover)}
+.menu-btn .mi{font-size:22px;width:32px;text-align:center}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
 .switch{position:relative;width:40px;height:22px;background:#717171;border-radius:11px;flex:none;transition:.2s;cursor:pointer}
 .switch:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
 .switch.on{background:var(--blue)}.switch.on:after{left:20px}
-.chat-box{height:55vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
-.message{display:flex;gap:10px;margin:10px 0;overflow-wrap:anywhere}.message .bubble{background:var(--bg2);border-radius:14px;padding:8px 12px;max-width:80%}
-.chat-send{display:flex;gap:8px}.chat-send input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:0 16px;height:40px;outline:0}
+
+/* Pages */
+.panel{max-width:680px;margin:20px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel h2{margin:0 0 8px;font-size:19px}
+.tabs{display:flex;gap:8px;margin:10px 0}
+.tabs button{flex:1;height:36px;border-radius:10px;background:var(--bg2)}
+.tabs button.active{background:var(--text);color:var(--bg);font-weight:600}
+.friend{display:flex;align-items:center;gap:10px;padding:12px;border-radius:12px;background:var(--bg2);margin-bottom:8px;cursor:pointer}
+.friend:hover{background:var(--hover)}
+.dm-box{height:50vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:80%;padding:8px 11px;border-radius:14px;background:var(--bg2);overflow-wrap:anywhere}
+.bubble.me{align-self:flex-end;background:#1f4d7a;color:#fff}
+.bubble .vid{margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--text)}
+.chat-send{display:flex;gap:8px}.chat-send input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:0 14px;height:40px;outline:0}
+.chat-box{height:50vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
+.message{display:flex;gap:8px;margin:8px 0;overflow-wrap:anywhere}.message .bubble{max-width:82%}
 
 .bottomnav{display:none;position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--line);z-index:50;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}
 .bottomnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px;flex:1}
-.bottomnav .ic{font-size:20px}.bottomnav .active{font-weight:700}
+.bottomnav .ic{font-size:19px}.bottomnav .active{font-weight:700}
 
 @media(max-width:800px){
   .sidebar{display:none}
-  .main,body.mini .main{margin-left:0;padding-bottom:64px}
+  .main{margin-left:0;padding-bottom:64px}
   .bottomnav{display:flex}
   .brand .t{display:none}
-  .create-btn .t{display:none}.create-btn{width:40px;padding:0;justify-content:center}
-  .tb-left{gap:2px}.hamb{display:none}
   .topbar{padding:0 8px;gap:6px}
   .search-btn{width:44px}
   .page{padding:0 12px 40px}
-  .chips{padding:10px 12px;top:56px}
-  .grid,body.compact .grid{grid-template-columns:1fr;gap:24px}
+  .chips{padding:10px 12px}
+  .grid{grid-template-columns:1fr;gap:22px}
   .thumb{border-radius:0;margin:0 -12px}
-  .card-info{margin-top:10px}
-  .shelf{margin:0 -12px 28px;padding:0 12px 6px}
-  .short-card{width:150px}
-  .game-card{width:170px}
+  .shelf{margin:0 -12px 22px;padding:0 12px 6px}
+  .short-card{width:140px}
   .games-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .up-item .thumb{margin:0}
-  .panel{margin:12px;padding:16px}
+  .panel{margin:10px;padding:14px}
 }
 </style>
 </head>
 <body>
 
-<div class="topbar">
-  <div class="tb-left">
-    <button class="icon-btn hamb" id="hamb" aria-label="Menu">☰</button>
-    <a class="brand" href="#" id="brandLink"><div class="logo">▶</div><span class="t">CreatorTube</span></a>
-  </div>
-  <div class="tb-mid">
-    <div class="search"><input id="searchInput" placeholder="Search videos & games" autocomplete="off"></div>
-    <button class="search-btn" id="searchBtn" aria-label="Search">🔍</button>
-  </div>
-  <div class="tb-right">
-    <button class="icon-btn" data-page="settings" aria-label="Settings">⚙</button>
-    <button class="create-btn" data-page="submit" aria-label="Create">＋<span class="t">&nbsp;Create</span></button>
-    <div class="avatar" id="topAvatar" style="background:#6b4bd4" data-page="profile">?</div>
+<!-- Login / signup (first screen) -->
+<div id="authScreen" class="auth">
+  <div class="auth-card">
+    <h1><span class="logo">▶</span>CreatorTube</h1>
+    <div class="small">Handle aur password se account banayein ya login karein.</div>
+    <div class="auth-tabs">
+      <button id="tabLogin" class="active">Login</button>
+      <button id="tabSignup">Account banayein</button>
+    </div>
+    <div class="field"><label for="aHandle">Handle (jaise: ravi_creator)</label><input id="aHandle" maxlength="20" autocomplete="username" placeholder="handle"></div>
+    <div class="field"><label for="aPass">Password (kam se kam 6 characters)</label><input id="aPass" type="password" autocomplete="current-password" placeholder="password"></div>
+    <button class="btn blue" id="authBtn" style="width:100%;margin-top:8px">Login</button>
+    <div class="msg" id="authMsg"></div>
+    <div class="small" style="margin-top:8px">Handle ek baar liya jaata hai aur badla nahi ja sakta. Password bhool gaye to account wapas nahi aayega.</div>
   </div>
 </div>
 
-<aside class="sidebar" id="sidebar">
-  <button class="side-item active" data-page="home" data-filter="all"><span class="ic">⌂</span>Home</button>
-  <button class="side-item" data-page="shorts-list" data-filter="shorts"><span class="ic">▶</span>Shorts</button>
-  <button class="side-item" data-page="games"><span class="ic">🎮</span>Games</button>
-  <button class="side-item" data-page="submit"><span class="ic">＋</span>Share Link</button>
-  <button class="side-item" data-page="chat"><span class="ic">💬</span>Global Chat</button>
-  <div class="side-sep"></div>
-  <button class="side-item" data-page="profile"><span class="ic">👤</span>My Profile</button>
-  <button class="side-item" data-page="home" data-filter="mine"><span class="ic">🎬</span>Your videos</button>
-  <div class="side-sep"></div>
-  <button class="side-item" data-page="settings"><span class="ic">⚙</span>Settings</button>
-  <div class="side-sep"></div>
-  <div class="side-foot">Public links only. Respect each platform's terms and creator rights.<br><br>© CreatorTube</div>
-</aside>
-
-<main class="main">
-  <section id="homePage">
-    <div class="chips" id="chips">
-      <button class="chip active" data-filter="all">All</button>
-      <button class="chip" data-filter="shorts">Shorts</button>
-      <button class="chip" data-filter="youtube">YouTube</button>
-      <button class="chip" data-filter="instagram">Instagram</button>
-      <button class="chip" data-filter="vimeo">Vimeo</button>
-      <button class="chip" data-filter="direct">Direct video</button>
-      <button class="chip" data-filter="external">Other links</button>
-      <button class="chip" data-filter="mine">My videos</button>
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="brand" id="brandBtn"><div class="logo">▶</div><span class="t">CreatorTube</span></div>
+    <div class="tb-mid">
+      <div class="search"><input id="searchInput" placeholder="Search" autocomplete="off"></div>
+      <button class="search-btn" id="searchBtn" aria-label="Search">🔍</button>
     </div>
-    <div class="page">
-      <div class="ad-box" id="adTop"></div>
-      <div class="pinned" id="pinnedGame">
-        <div style="font-size:26px">🎮</div>
-        <div class="ptxt"><strong>📌 Pinned for every creator — Click &amp; Play</strong><span class="small">Play more time. External game-page play duration cannot be verified reliably by this website.</span></div>
-        <a class="btn" href="https://playgama.ai/play/d2xhfcgdsj4w6o" target="_blank" rel="noopener noreferrer">Play Game ↗</a>
+    <div class="tb-right">
+      <button class="plus-btn" id="plusBtn" aria-label="Upload">＋</button>
+      <button class="icon-btn" id="globalChatBtn" aria-label="Chat">💬</button>
+      <div class="avatar" id="topAvatar" style="background:#6b4bd4" data-go="profile">?</div>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <button class="side-item active" data-go="home" data-filter="all"><span class="ic">⌂</span>Home</button>
+    <button class="side-item" data-go="shorts-list" data-filter="shorts"><span class="ic">▶</span>Shorts</button>
+    <button class="side-item" data-go="games"><span class="ic">🎮</span>Games</button>
+    <button class="side-item" data-go="friends"><span class="ic">👥</span>Friends</button>
+    <div class="side-sep"></div>
+    <button class="side-item" data-go="profile"><span class="ic">👤</span>Profile</button>
+  </aside>
+
+  <main class="main">
+    <section id="homePage">
+      <div class="chips" id="chips">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="shorts">Shorts</button>
+        <button class="chip" data-filter="boost">🚀 Boosted</button>
+        <button class="chip" data-filter="following">Following</button>
+        <button class="chip" data-filter="mine">My videos</button>
       </div>
-      <div id="shortsShelfWrap">
-        <div class="shelf-title">▶ Shorts</div>
-        <div class="shelf" id="shortsShelf"></div>
-      </div>
-      <div id="gamesShelfWrap">
-        <div class="shelf-title">🎮 Games <button class="small" data-page="games" style="color:var(--blue)">Sab dekhein ›</button></div>
-        <div class="shelf" id="gamesShelf"></div>
-      </div>
-      <div id="postList" class="grid"><div class="empty">Loading…</div></div>
-    </div>
-  </section>
-
-  <section id="shortsListPage" class="hidden"><div class="page">
-    <div class="shelf-title" style="margin-top:12px">▶ Shorts</div>
-    <div id="shortsGrid" class="grid"></div>
-  </div></section>
-
-  <section id="gamesPage" class="hidden"><div class="page">
-    <div class="shelf-title" style="margin-top:12px">🎮 Play games</div>
-    <div id="gamesGrid" class="games-grid"></div>
-  </div></section>
-
-  <section id="submitPage" class="hidden"><div class="page">
-    <div class="panel">
-      <h2>Share a public video link</h2>
-      <p class="muted">YouTube, Instagram, Vimeo, direct video file (.mp4/.webm) ya koi bhi https video link. Photo ya video upload nahi hota.</p>
-      <div class="field"><label for="videoTitle">Video title</label><input id="videoTitle" maxlength="90" placeholder="Give your video a clear title"></div>
-      <div class="field"><label for="videoUrl">Public video link</label><input id="videoUrl" type="url" placeholder="https://..."></div>
-      <label class="check"><input type="checkbox" id="isShort"><span><strong>Ye Short hai (2 minute se chhota video)</strong><br><span class="small">Tick karein to ye Shorts section mein full-screen swipe feed mein dikhega.</span></span></label>
-      <div class="field"><label for="videoDescription">Description (optional)</label><textarea id="videoDescription" maxlength="800" placeholder="Video ke baare mein likhein.&#10;&#10;Ad timing ke liye ek alag line likhein, jaise:&#10;AD 2:30, 5:00&#10;(ye line viewers ko nahi dikhegi)"></textarea></div>
-      <div class="small" style="margin-top:-6px">Ad timing: <b>AD</b> se shuru hone wali line mein jitne time likhein, utne time par ad break aayega. Jaise <b>AD 2:30, 5:00</b> ka matlab 2 minute 30 second aur 5 minute par ad.</div>
-      <div id="previewArea" class="notice">Link paste karke preview check karein.</div>
-      <div class="actions"><button class="btn gray" id="previewBtn">Check preview</button><button class="btn blue" id="publishBtn">Publish link</button></div>
-      <div class="notice warn">Kuch sites apne video ko doosri site par embed hone nahi deti. Aisa hone par viewers "Original kholein" se video dekh sakte hain.</div>
-    </div>
-  </div></section>
-
-  <section id="chatPage" class="hidden"><div class="page">
-    <div class="panel">
-      <h2>Global Community Chat</h2>
-      <p class="muted">Be respectful. Do not post private information, spam, or harmful links.</p>
-      <div id="chatMessages" class="chat-box"><div class="empty">Loading…</div></div>
-      <div class="chat-send"><input id="chatInput" maxlength="500" placeholder="Write a message…"><button class="btn blue" id="sendChatBtn">Send</button></div>
-    </div>
-  </div></section>
-
-  <section id="profilePage" class="hidden"><div class="page">
-    <div class="panel">
-      <div style="display:flex;align-items:center;gap:16px;margin-bottom:10px"><div class="avatar" id="profAvatar" style="width:72px;height:72px;font-size:30px"></div><div><h2 style="margin:0">My anonymous profile</h2><div class="small" id="profileIdSmall">Connecting…</div></div></div>
-      <p class="muted">Ye profile is browser ke anonymous Firebase account se linked hai. Email ya password ki zaroorat nahi.</p>
-      <div class="stat"><span>Profile ID</span><strong id="profileId">Connecting…</strong></div>
-      <div class="stat"><span>Your shared links</span><strong id="myPostCount">0</strong></div>
-      <div class="notice warn">Browser data clear karne ya browser badalne par ye profile wapas nahi aa sakta.</div>
-    </div>
-  </div></section>
-
-  <section id="settingsPage" class="hidden"><div class="page">
-    <div class="panel">
-      <h2>Settings</h2>
-      <div class="setting"><div><strong>Dark theme</strong><div class="small">Off karne par light theme</div></div><div class="switch" id="setDark" role="switch"></div></div>
-      <div class="setting"><div><strong>Compact grid</strong><div class="small">Chhote thumbnails</div></div><div class="switch" id="setCompact" role="switch"></div></div>
-      <div class="setting"><div><strong>Autoplay</strong><div class="small">Ad ke baad video apne aap play ho</div></div><div class="switch" id="setAutoplay" role="switch"></div></div>
-      <div class="setting" style="border:0"><div><strong>Pinned game dikhayein</strong><div class="small">Upar wala game card</div></div><div class="switch" id="setPinned" role="switch"></div></div>
-    </div>
-  </div></section>
-
-  <section id="watchPage" class="hidden">
-    <div class="watch">
-      <div>
-        <div class="player" id="playerBox"></div>
-        <div class="small hidden" id="wNote" style="margin-top:6px">Agar video yahan na chale to "Original ↗" se kholein.</div>
-        <div class="w-title" id="wTitle"></div>
-        <div class="w-row">
-          <div class="avatar" id="wAvatar"></div>
-          <div class="grow"><div style="font-weight:600" id="wCreator"></div><div class="small" id="wDate"></div></div>
-          <div class="small" id="wViews"></div>
-          <button class="btn gray" id="wLike">👍 Like</button>
-          <button class="btn gray" id="wFeed">▮ Vertical feed</button>
-          <a class="btn gray" id="wOpen" target="_blank" rel="noopener noreferrer">Original ↗</a>
-          <button class="btn gray" id="wReport">⚠ Report</button>
-          <button class="btn red hidden" id="wDelete">Delete</button>
+      <div class="page">
+        <div class="ad-box" id="adTop"></div>
+        <div class="pinned" id="pinnedGame">
+          <div style="font-size:24px">🎮</div>
+          <div class="ptxt"><strong>📌 Pinned — Click &amp; Play</strong><span class="small">External game-page play duration cannot be verified reliably by this website.</span></div>
+          <a class="btn" href="https://playgama.ai/play/d2xhfcgdsj4w6o" target="_blank" rel="noopener noreferrer">Play ↗</a>
         </div>
-        <div class="desc" id="wDesc"></div>
-        <div class="pinned" style="margin-top:14px" id="wPinned">
-          <div class="ptxt"><strong>📌 Pinned game</strong><span class="small">Play more time — external play duration is not verified here.</span></div>
-          <a class="btn" href="https://playgama.ai/play/d2xhfcgdsj4w6o" target="_blank" rel="noopener noreferrer">PLAY ↗</a>
+        <div id="shortsShelfWrap">
+          <div class="shelf-title"><span>▶ Shorts</span></div>
+          <div class="shelf" id="shortsShelf"></div>
         </div>
-        <div class="fb-title">Feedback</div>
-        <div class="fb-form"><div class="avatar" id="fbAvatar"></div><div style="flex:1;display:grid;gap:8px"><textarea id="fbText" maxlength="500" placeholder="Respectful feedback likhein…"></textarea><div style="text-align:right"><button class="btn blue" id="fbSend">Send feedback</button></div></div></div>
-        <div class="small" id="fbStatus"></div>
-        <div id="fbList"></div>
+        <div id="gamesShelfWrap">
+          <div class="shelf-title"><span>🎮 Games</span><button class="small" data-go="games" style="color:var(--blue)">Sab dekhein ›</button></div>
+          <div class="shelf" id="gamesShelf"></div>
+        </div>
+        <div id="postList" class="grid"><div class="empty">Loading…</div></div>
       </div>
-      <div id="upNext"></div>
-    </div>
-  </section>
-</main>
+    </section>
 
-<!-- Full-screen ad break: pre-roll, mid-roll (from description timing), post-roll, and upload gate -->
+    <section id="shortsListPage" class="hidden"><div class="page">
+      <div class="shelf-title" style="margin-top:12px"><span>▶ Shorts</span></div>
+      <div id="shortsGrid" class="grid"></div>
+    </div></section>
+
+    <section id="gamesPage" class="hidden"><div class="page">
+      <div class="shelf-title" style="margin-top:12px"><span>🎮 Games</span></div>
+      <div id="gamesGrid" class="games-grid"></div>
+    </div></section>
+
+    <section id="friendsPage" class="hidden"><div class="page">
+      <div class="panel">
+        <h2>Friends</h2>
+        <div class="small">Jin logon ko aap follow karte hain aur jo aapko follow back karte hain, wahi friends hain. Sirf friends ko chat ya video bhej sakte hain.</div>
+        <div class="tabs">
+          <button id="tabFriends" class="active">Friends</button>
+          <button id="tabGlobal">Global chat</button>
+        </div>
+        <div id="friendsPanel">
+          <div id="friendList"></div>
+          <div id="dmPanel" class="hidden">
+            <div class="row"><button class="btn gray sm" id="dmBack">← Friends</button><strong id="dmTitle"></strong></div>
+            <div class="dm-box" id="dmBox"></div>
+            <div class="chat-send"><input id="dmInput" maxlength="500" placeholder="Message likhein…"><button class="btn blue" id="dmSend">Send</button></div>
+          </div>
+        </div>
+        <div id="globalPanel" class="hidden">
+          <div class="chat-box" id="chatMessages"></div>
+          <div class="chat-send"><input id="chatInput" maxlength="500" placeholder="Global chat mein likhein…"><button class="btn blue" id="sendChatBtn">Send</button></div>
+          <div class="small" style="margin-top:6px">Links aur spam allowed nahi.</div>
+        </div>
+      </div>
+    </div></section>
+
+    <section id="submitPage" class="hidden"><div class="page">
+      <div class="panel">
+        <h2 id="composeTitle">Video upload</h2>
+        <div class="small" id="composeKind">Link paste karein. Photo ya video file upload nahi hoti.</div>
+        <div class="field"><label for="videoTitle">Title</label><input id="videoTitle" maxlength="90" placeholder="Clear title dein"></div>
+        <div class="field"><label for="videoUrl">Video link</label><input id="videoUrl" type="url" placeholder="https://..."></div>
+        <div class="field"><label for="videoDescription">Description (optional)</label><textarea id="videoDescription" maxlength="800" placeholder="Video ke baare mein likhein.&#10;&#10;Ad timing ke liye ek alag line:&#10;AD 2:30, 5:00&#10;(ye line viewers ko nahi dikhegi)"></textarea></div>
+        <div class="small">Ad timing: <b>AD</b> se shuru hone wali line mein jitne time likhein, utne par ad break aayega.</div>
+        <div id="previewArea" class="notice">Link paste karke preview check karein.</div>
+        <div class="actions" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn gray" id="previewBtn">Preview</button><button class="btn blue" id="publishBtn">Publish</button></div>
+        <div class="notice warn">Kuch sites apne video ko doosri site par embed hone nahi deti. Aisa hone par viewers "Original" se video dekh sakte hain.</div>
+      </div>
+    </div></section>
+
+    <section id="profilePage" class="hidden"><div class="page">
+      <div class="panel">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="avatar" id="profAvatar" style="width:68px;height:68px;font-size:26px"></div>
+          <div style="min-width:0"><h2 style="margin:0" id="profHandle">—</h2><div class="small" id="profId"></div></div>
+        </div>
+        <div style="display:flex;gap:8px;margin:14px 0;flex-wrap:wrap">
+          <div class="stat" style="flex:1;min-width:110px;border:0;background:var(--bg2);border-radius:10px;padding:10px;justify-content:center;flex-direction:column;align-items:center"><strong id="stPosts">0</strong><span class="small">Videos</span></div>
+          <div class="stat" style="flex:1;min-width:110px;border:0;background:var(--bg2);border-radius:10px;padding:10px;justify-content:center;flex-direction:column;align-items:center"><strong id="stFollowers">0</strong><span class="small">Followers</span></div>
+          <div class="stat" style="flex:1;min-width:110px;border:0;background:var(--bg2);border-radius:10px;padding:10px;justify-content:center;flex-direction:column;align-items:center"><strong id="stFollowing">0</strong><span class="small">Following</span></div>
+          <div class="stat" style="flex:1;min-width:110px;border:0;background:var(--bg2);border-radius:10px;padding:10px;justify-content:center;flex-direction:column;align-items:center"><strong id="stSupports">0</strong><span class="small">Support mila</span></div>
+        </div>
+        <h3 style="margin:16px 0 6px;font-size:15px">Aapne support kiye</h3>
+        <div id="supGivenList" class="small"></div>
+        <h3 style="margin:16px 0 6px;font-size:15px">Aapko kisne support kiya</h3>
+        <div id="supGotList" class="small"></div>
+        <h3 style="margin:16px 0 6px;font-size:15px">Followers</h3>
+        <div id="followersList" class="small"></div>
+        <h3 style="margin:16px 0 6px;font-size:15px">Following</h3>
+        <div id="followingList" class="small"></div>
+        <h3 style="margin:16px 0 4px;font-size:15px">Settings</h3>
+        <div class="setting"><div><strong>Dark theme</strong></div><div class="switch" id="setDark" role="switch"></div></div>
+        <div class="setting"><div><strong>Compact grid</strong></div><div class="switch" id="setCompact" role="switch"></div></div>
+        <div class="setting"><div><strong>Autoplay</strong></div><div class="switch" id="setAutoplay" role="switch"></div></div>
+        <div class="setting" style="border:0"><div><strong>Pinned game dikhayein</strong></div><div class="switch" id="setPinned" role="switch"></div></div>
+        <button class="btn red" id="logoutBtn" style="width:100%;margin-top:12px">Logout</button>
+      </div>
+    </div></section>
+
+    <section id="watchPage" class="hidden">
+      <div class="watch">
+        <div>
+          <div class="player" id="playerBox"></div>
+          <div class="w-title" id="wTitle"></div>
+          <div class="w-row">
+            <div class="avatar" id="wAvatar"></div>
+            <div class="grow"><div style="font-weight:600" id="wCreator"></div><div class="small" id="wDate"></div></div>
+            <button class="btn gray" id="wFollow">Follow</button>
+          </div>
+          <div class="w-row" style="margin-top:10px">
+            <div class="small" id="wViews"></div>
+            <button class="btn gray" id="wSupport">👍 Support</button>
+            <button class="btn gray" id="wShare">↗ Share</button>
+            <button class="btn gray" id="wOriginal">Original ↗</button>
+            <button class="btn gray" id="wFeed">▮ Feed</button>
+            <button class="btn gray" id="wReport">⚠ Report</button>
+            <button class="btn red hidden" id="wDelete">Delete</button>
+          </div>
+          <div class="small hidden" id="wNote" style="margin-top:6px">Agar video yahan na chale to "Original" se kholein.</div>
+          <div class="desc" id="wDesc"></div>
+          <div class="fb-title">Feedback</div>
+          <div class="fb-form"><div class="avatar" id="fbAvatar"></div><div style="flex:1;display:grid;gap:8px"><textarea id="fbText" maxlength="500" placeholder="Respectful feedback likhein…"></textarea><div style="text-align:right"><button class="btn blue sm" id="fbSend">Send</button></div></div></div>
+          <div class="small" id="fbStatus"></div>
+          <div id="fbList"></div>
+        </div>
+        <div id="upNext"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottomnav">
+    <button class="active" data-go="home" data-filter="all"><span class="ic">⌂</span>Home</button>
+    <button data-go="shorts-list" data-filter="shorts"><span class="ic">▶</span>Shorts</button>
+    <button id="plusBtnBottom"><span class="ic">＋</span>Upload</button>
+    <button data-go="friends"><span class="ic">👥</span>Friends</button>
+    <button data-go="profile"><span class="ic">👤</span>You</button>
+  </nav>
+</div>
+
+<!-- Upload menu -->
+<div id="uploadSheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <h2>Upload karein <button class="icon-btn" data-close>✕</button></h2>
+    <button class="menu-btn" data-compose="short"><span class="mi">▶</span><span>Short upload<br><span class="small">2 minute se chhota video</span></span></button>
+    <button class="menu-btn" data-compose="long"><span class="mi">🎬</span><span>Long upload<br><span class="small">Lamba video</span></span></button>
+  </div>
+</div>
+
+<!-- Share sheet -->
+<div id="shareSheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <h2>Friends ko bhejein <button class="icon-btn" data-close>✕</button></h2>
+    <div class="small">Sirf friends (jo aapko follow back karte hain) ko video bhej sakte hain.</div>
+    <div id="shareList" style="margin-top:10px"></div>
+  </div>
+</div>
+
+<!-- Ad break: pre-roll, mid-roll, post-roll -->
 <div id="adOverlay" class="ad-full hidden">
   <div class="ad-card">
     <div class="ad-label">ADVERTISEMENT</div>
     <div class="ad-box" id="adOvBox"></div>
     <button class="btn" id="adSkip" disabled>Skip in 5</button>
-    <div class="ad-skip-note">5 second ke baad Skip dabakar video par jayein</div>
+    <div class="ad-note">5 second ke baad Skip dabakar video par jayein</div>
   </div>
 </div>
 
-<!-- Upload gate: same ad, plus 10 second timer before Upload continue -->
+<!-- Upload gate: ad + 10 seconds -->
 <div id="gate" class="ad-full hidden">
   <div class="ad-card">
     <div class="ad-label">UPLOAD SE PEHLE</div>
     <div class="ad-box" id="gateAd"></div>
-    <div id="gateTimer" class="ad-skip-note">10 second baaki…</div>
+    <div id="gateTimer" class="ad-note">10 second baaki…</div>
     <div style="display:flex;gap:10px;justify-content:center;margin-top:12px">
       <button class="btn gray hidden" id="gateClose">✕ Band karein</button>
       <button class="btn blue" id="gateContinue" disabled>Upload continue</button>
@@ -336,14 +415,6 @@ textarea{min-height:90px;resize:vertical}
 
 <div id="feedOverlay" class="feed-ov hidden"></div>
 <button id="feedClose" class="feed-close hidden" aria-label="Close">✕</button>
-
-<nav class="bottomnav">
-  <button class="active" data-page="home" data-filter="all"><span class="ic">⌂</span>Home</button>
-  <button data-page="shorts-list" data-filter="shorts"><span class="ic">▶</span>Shorts</button>
-  <button data-page="games"><span class="ic">🎮</span>Games</button>
-  <button data-page="submit"><span class="ic">＋</span>Create</button>
-  <button data-page="profile"><span class="ic">👤</span>You</button>
-</nav>
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -359,23 +430,21 @@ const firebaseConfig = {
   messagingSenderId: "193984590932",
   appId: "1:193984590932:web:218ec458861dd76a8ae9c1"
 };
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.database();
 
-/* Ad codes. Each ad runs inside its own iframe so the codes never overwrite each other. */
+/* Ad codes (each runs in its own iframe) */
 const AD_300x250 = '<script>atOptions={\'key\':\'2c087fd15d16928029bb7444ca234db1\',\'format\':\'iframe\',\'height\':250,\'width\':300,\'params\':{}};<\/script><script data-cfasync="false" src="https://bicea.org/22/2c087fd15d16928029bb7444ca234db1"><\/script>';
 const AD_320x50  = '<script>atOptions={\'key\':\'59e10ed62c8fa5ef761752e131b75d89\',\'format\':\'iframe\',\'height\':50,\'width\':320,\'params\':{}};<\/script><script data-cfasync="false" src="https://bicea.org/22/59e10ed62c8fa5ef761752e131b75d89"><\/script>';
 const AD_NATIVE = '<script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/7e9821fa0029bab7c1f00e294e8ed098"><\/script><div id="container-7e9821fa0029bab7c1f00e294e8ed098"><\/div>';
 
-let auth, db, currentUser = null, postsCache = {}, gamesCache = {}, likedSet = new Set();
-let previewInfo = null, filter = "all", query = "", currentWatch = null, fbRef = null, feedObserver = null;
-let pendingUpload = null, gateTimerId = null, adTimerId = null, adOpen = false, adCb = null;
-let pl = freshPl();
+const BOOST_SCORE = 20;
 const BUILTIN_GAMES = {"builtin-playgama": {title:"Click & Play", url:"https://playgama.ai/play/d2xhfcgdsj4w6o", builtin:true, createdAt:0}};
 const $ = id => document.getElementById(id);
-const safeText = v => String(v || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const shortId = uid => uid ? uid.slice(0,7) + "…" : "—";
+const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const COLORS = ["#6b4bd4","#d44b8a","#1e88e5","#00897b","#f57c00","#7cb342","#e53935","#5e35b1"];
 const colorFor = s => { let h = 0; for (const c of String(s||"")) h = (h*31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
-function paintAvatar(el, uid){ el.style.background = colorFor(uid); el.textContent = (uid||"?").charAt(0).toUpperCase(); }
+function paintAvatar(el, seed, letter){ el.style.background = colorFor(seed); el.textContent = String(letter || seed || "?").charAt(0).toUpperCase(); }
 function timeAgo(ts){
   const s = Math.max(1, Math.floor((Date.now() - (ts||Date.now())) / 1000));
   const u = [[31536000,"year"],[2592000,"month"],[604800,"week"],[86400,"day"],[3600,"hour"],[60,"minute"]];
@@ -389,7 +458,15 @@ function fmtCount(n, word){
 }
 function normalizeUrl(raw){ try{ const u = new URL(String(raw||"").trim()); return (u.protocol==="https:"||u.protocol==="http:") ? u : null; }catch(e){ return null; } }
 
-/* Ad helpers */
+/* State */
+let me = null, myHandle = "", started = false, signingUp = false;
+let postsCache = {}, gamesCache = {}, followingSet = new Set(), followersSet = new Set(), supportedSet = new Set(), likedSet = new Set();
+let handleCache = {};
+let filter = "all", query = "", currentWatch = null, fbRef = null, feedObserver = null, dmWith = null, dmRef = null;
+let previewInfo = null, composeShort = false, pendingUpload = null, gateTimerId = null, adTimerId = null, adOpen = false, adCb = null;
+let pl = freshPl();
+
+/* Helpers for ads */
 function adFrame(w, h, code){
   const f = document.createElement("iframe");
   f.width = w; f.height = h;
@@ -401,7 +478,232 @@ function adFrame(w, h, code){
 }
 function mountAd(slot, w, h, code){ slot.innerHTML = ""; slot.appendChild(adFrame(w, h, code)); }
 
-/* Ad break: full-screen 300x250 with 5 second skip */
+/* ===== Auth ===== */
+let authMode = "login";
+function setAuthMode(m){
+  authMode = m;
+  $("tabLogin").classList.toggle("active", m === "login");
+  $("tabSignup").classList.toggle("active", m === "signup");
+  $("authBtn").textContent = m === "login" ? "Login" : "Account banayein";
+  $("authMsg").textContent = "";
+}
+$("tabLogin").addEventListener("click", () => setAuthMode("login"));
+$("tabSignup").addEventListener("click", () => setAuthMode("signup"));
+const normHandle = v => String(v || "").trim().toLowerCase();
+const validHandle = h => /^[a-z0-9_]{3,20}$/.test(h);
+const emailFor = h => h + "@creatortube.app";
+function authMsg(t){ $("authMsg").textContent = t; }
+function friendlyErr(e){
+  const c = (e && e.code) || "";
+  if (c.includes("wrong-password") || c.includes("invalid-credential") || c.includes("user-not-found") || c.includes("invalid-login")) return "Handle ya password galat hai.";
+  if (c.includes("email-already-in-use")) return "Ye handle le liya gaya hai.";
+  if (c.includes("weak-password")) return "Password kam se kam 6 characters ka rakhein.";
+  if (c.includes("too-many-requests")) return "Thodi der baad try karein.";
+  return (e && e.message) || "Kuch galat hua.";
+}
+$("authBtn").addEventListener("click", async () => {
+  const h = normHandle($("aHandle").value), pw = $("aPass").value;
+  if (!validHandle(h)) return authMsg("Handle 3-20 characters ka ho: sirf chhote letters, numbers aur underscore.");
+  if (pw.length < 6) return authMsg("Password kam se kam 6 characters ka ho.");
+  authMsg(authMode === "login" ? "Login ho raha hai…" : "Account ban raha hai…");
+  try{
+    if (authMode === "login"){
+      await auth.signInWithEmailAndPassword(emailFor(h), pw);
+    } else {
+      const taken = await db.ref("handles/"+h).once("value");
+      if (taken.exists()) return authMsg("Ye handle le liya gaya hai. Koi aur handle chunein.");
+      signingUp = true;
+      const cred = await auth.createUserWithEmailAndPassword(emailFor(h), pw);
+      await db.ref("users/"+cred.user.uid).set({handle:h, createdAt:firebase.database.ServerValue.TIMESTAMP});
+      await db.ref("handles/"+h).set({uid:cred.user.uid});
+      signingUp = false;
+      enterApp(cred.user, h);
+    }
+  }catch(e){
+    signingUp = false;
+    authMsg(friendlyErr(e));
+  }
+});
+$("aPass").addEventListener("keydown", e => { if (e.key === "Enter") $("authBtn").click(); });
+$("logoutBtn").addEventListener("click", async () => { await auth.signOut(); });
+
+auth.onAuthStateChanged(async user => {
+  if (signingUp) return;
+  if (!user){ showAuth(); return; }
+  try{
+    const snap = await db.ref("users/"+user.uid).once("value");
+    const u = snap.val();
+    if (!u){ await auth.signOut(); return showAuth("Ye account ka profile nahi mila."); }
+    enterApp(user, u.handle);
+  }catch(e){ showAuth("Login ho gaya par data nahi aaya: " + e.message); }
+});
+function showAuth(msg){
+  me = null; myHandle = "";
+  $("app").classList.add("hidden");
+  $("authScreen").classList.remove("hidden");
+  $("authMsg").textContent = msg || "";
+}
+function enterApp(user, handle){
+  me = user.uid; myHandle = handle;
+  $("authScreen").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  paintMe();
+  if (!started){ started = true; startListeners(); }
+  renderAll();
+}
+function paintMe(){
+  paintAvatar($("topAvatar"), me, myHandle);
+  paintAvatar($("profAvatar"), me, myHandle);
+  $("profHandle").textContent = "@" + myHandle;
+  $("profId").textContent = "ID " + me.slice(0,7) + "…";
+}
+
+/* Handles (show @name instead of random IDs) */
+function getHandle(uid){
+  if (!uid) return "creator";
+  if (uid === me) return myHandle;
+  if (handleCache[uid] !== undefined) return handleCache[uid];
+  handleCache[uid] = "";
+  db.ref("users/"+uid+"/handle").once("value").then(s => { handleCache[uid] = s.val() || "creator"; renderAll(); }).catch(() => { handleCache[uid] = "creator"; });
+  return "";
+}
+const authorOf = p => p.handle || getHandle(p.uid) || "creator";
+
+/* ===== Listeners ===== */
+function startListeners(){
+  db.ref("creatorPosts").orderByChild("createdAt").limitToLast(300).on("value", s => { postsCache = s.val() || {}; renderAll(); });
+  db.ref("creatorGames").limitToLast(200).on("value", s => { gamesCache = s.val() || {}; renderAll(); });
+  db.ref("follows/"+me).on("value", s => { followingSet = new Set(Object.keys(s.val() || {})); renderAll(); });
+  db.ref("followers/"+me).on("value", s => { followersSet = new Set(Object.keys(s.val() || {})); renderAll(); });
+  db.ref("supportGiven/"+me).on("value", s => { supportedSet = new Set(Object.keys(s.val() || {})); renderAll(); });
+  db.ref("creatorLikes").on("value", () => {}, () => {});
+  db.ref("globalChat").limitToLast(100).on("value", s => renderGlobalChat(s.val() || {}));
+}
+function renderAll(){
+  if (!me) return;
+  renderHome();
+  if (!$("shortsListPage").classList.contains("hidden")) renderShortsGrid();
+  if (!$("gamesPage").classList.contains("hidden")) renderGamesPage();
+  renderGamesShelf();
+  if (!$("friendsPage").classList.contains("hidden")) renderFriendList();
+  if (!$("profilePage").classList.contains("hidden")) renderProfile();
+  if (currentWatch){ if (!postsCache[currentWatch]) showPage("home"); else paintWatchControls(currentWatch); }
+}
+
+/* ===== Navigation ===== */
+const PAGES = ["home","shorts-list","games","friends","profile","watch","submit"];
+const pageEl = name => $(name === "shorts-list" ? "shortsListPage" : name + "Page");
+function showPage(name){
+  closeFeed();
+  PAGES.forEach(p => pageEl(p).classList.toggle("hidden", p !== name));
+  if (name !== "watch"){ stopPlayer(); if (fbRef){ fbRef.off(); fbRef = null; } currentWatch = null; }
+  const key = name === "home" ? (filter === "shorts" ? "shorts" : filter === "mine" ? "mine" : "home") : name === "shorts-list" ? "shorts" : name;
+  document.querySelectorAll(".side-item,.bottomnav button").forEach(b => {
+    const k = b.dataset.filter === "shorts" ? "shorts" : b.dataset.filter === "mine" ? "mine" : b.dataset.go === "home" ? "home" : b.dataset.go;
+    b.classList.toggle("active", k === key);
+  });
+  if (name === "profile") renderProfile();
+  if (name === "friends") renderFriendList();
+  window.scrollTo(0,0);
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]");
+  if (g){
+    const to = g.dataset.go;
+    if (g.dataset.filter !== undefined) setFilter(g.dataset.filter);
+    if (to === "home" && g.dataset.filter === undefined) setFilter("all");
+    if (to === "shorts-list") renderShortsGrid();
+    if (to === "games") renderGamesPage();
+    showPage(to);
+    if (to === "home") renderHome();
+  }
+});
+$("brandBtn").addEventListener("click", () => { query = ""; $("searchInput").value = ""; setFilter("all"); renderHome(); showPage("home"); });
+function setFilter(f){ filter = f; document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("active", c.dataset.filter === f)); }
+document.querySelectorAll("#chips .chip").forEach(b => b.addEventListener("click", () => {
+  setFilter(b.dataset.filter);
+  if (b.dataset.filter === "shorts"){ renderShortsGrid(); showPage("shorts-list"); }
+  else { renderHome(); showPage("home"); }
+}));
+function doSearch(){ query = $("searchInput").value.trim().toLowerCase(); renderHome(); showPage("home"); }
+$("searchBtn").addEventListener("click", doSearch);
+$("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+$("searchInput").addEventListener("input", () => { if (!$("searchInput").value && query){ query = ""; renderHome(); } });
+
+/* Upload menu */
+function openUploadMenu(){ $("uploadSheet").classList.remove("hidden"); }
+$("plusBtn").addEventListener("click", openUploadMenu);
+$("plusBtnBottom").addEventListener("click", openUploadMenu);
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => b.closest(".sheet-bg").classList.add("hidden")));
+document.querySelectorAll(".sheet-bg").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.add("hidden"); }));
+document.querySelectorAll("[data-compose]").forEach(b => b.addEventListener("click", () => {
+  composeShort = b.dataset.compose === "short";
+  $("uploadSheet").classList.add("hidden");
+  $("composeTitle").textContent = composeShort ? "Short upload" : "Long upload";
+  showPage("submit");
+}));
+$("globalChatBtn").addEventListener("click", () => { showPage("friends"); showFriendsTab("global"); });
+
+/* ===== Video link parsing ===== */
+function getEmbedInfo(raw){
+  const u = normalizeUrl(raw);
+  if (!u) return {error:"Valid http ya https link dein."};
+  const host = u.hostname.toLowerCase().replace(/^www\./,"");
+  if (["youtube.com","m.youtube.com","youtu.be","youtube-nocookie.com"].includes(host)){
+    let id = "", isShortUrl = false;
+    if (host === "youtu.be") id = u.pathname.split("/").filter(Boolean)[0] || "";
+    else if (u.pathname === "/watch") id = u.searchParams.get("v") || "";
+    else { const parts = u.pathname.split("/").filter(Boolean); const ix = parts.findIndex(x => ["shorts","embed","live"].includes(x)); if (ix >= 0){ id = parts[ix+1] || ""; isShortUrl = parts[ix] === "shorts"; } }
+    if (!/^[A-Za-z0-9_-]{6,20}$/.test(id)) return {error:"Is link mein video ID nahi mili."};
+    return {type:"youtube", id, isShortUrl, url:"https://www.youtube.com/watch?v="+id};
+  }
+  if (host === "instagram.com" || host === "m.instagram.com"){
+    const m = u.pathname.match(/^\/(reel|p|tv)\/([A-Za-z0-9_-]+)/);
+    if (!m) return {error:"Public Reel ya post ka link dein."};
+    return {type:"instagram", url:"https://www.instagram.com/"+m[1]+"/"+m[2]+"/"};
+  }
+  if (host === "vimeo.com"){
+    const id = u.pathname.split("/").filter(Boolean).pop();
+    if (/^\d+$/.test(id||"")) return {type:"vimeo", id, url:"https://vimeo.com/"+id};
+  }
+  if (/\.(mp4|webm|ogg|mov)$/i.test(u.pathname)) return {type:"direct", url:u.href};
+  return {type:"external", url:u.href, host};
+}
+function parseAdTimes(desc){
+  const out = [];
+  String(desc || "").split(/\n/).forEach(line => {
+    if (!/^\s*ad\b/i.test(line)) return;
+    (line.match(/\d{1,2}:\d{2}(?::\d{2})?/g) || []).forEach(t => {
+      const p = t.split(":").map(Number);
+      const s = p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p[0]*60 + p[1];
+      if (s > 0) out.push(s);
+    });
+  });
+  return [...new Set(out)].sort((a,b) => a - b);
+}
+function cleanDesc(desc){ return String(desc || "").split("\n").filter(l => !/^\s*ad\b/i.test(l)).join("\n").trim(); }
+
+/* ===== Player + ad breaks ===== */
+function freshPl(){ return {type:null, iframe:null, video:null, times:[], shown:new Set(), endShown:false}; }
+function stopPlayer(){ $("playerBox").innerHTML = ""; dismissAdFull(); pl = freshPl(); }
+function ytCmd(func){ if (pl.iframe && pl.iframe.contentWindow) pl.iframe.contentWindow.postMessage(JSON.stringify({event:"command", func, args:[]}), "*"); }
+function pausePlayer(){ if (pl.video) pl.video.pause(); else if (pl.type === "youtube") ytCmd("pauseVideo"); }
+function resumePlayer(){ if (pl.video){ pl.video.play().catch(() => {}); } else if (pl.type === "youtube") ytCmd("playVideo"); }
+function onTime(t){
+  if (adOpen || !pl.times.length) return;
+  for (const bp of pl.times){
+    if (!pl.shown.has(bp) && t >= bp){ pl.shown.add(bp); pausePlayer(); showAdFull(resumePlayer); return; }
+  }
+}
+function onEnded(){ if (pl.endShown) return; pl.endShown = true; showAdFull(null); }
+window.addEventListener("message", e => {
+  if (!pl.iframe || e.source !== pl.iframe.contentWindow) return;
+  let d = e.data;
+  if (typeof d === "string"){ try{ d = JSON.parse(d); }catch(err){ return; } }
+  if (!d || d.event !== "infoDelivery" || !d.info) return;
+  if (typeof d.info.currentTime === "number") onTime(d.info.currentTime);
+  if (d.info.playerState === 0) onEnded();
+});
 function showAdFull(after){
   adOpen = true; adCb = after || null;
   $("adOverlay").classList.remove("hidden");
@@ -412,8 +714,7 @@ function showAdFull(after){
   adTimerId = setInterval(() => {
     n--;
     if (n > 0){ btn.textContent = "Skip in " + n; return; }
-    clearInterval(adTimerId);
-    btn.disabled = false; btn.textContent = "Skip ✕";
+    clearInterval(adTimerId); btn.disabled = false; btn.textContent = "Skip ✕";
   }, 1000);
 }
 function hideAdFull(){
@@ -429,151 +730,11 @@ function dismissAdFull(){
   adOpen = false; adCb = null;
 }
 $("adSkip").addEventListener("click", hideAdFull);
-
-/* Settings */
-const defaults = {dark:true, compact:false, autoplay:false, pinned:true};
-let settings = {...defaults};
-try { settings = {...defaults, ...JSON.parse(localStorage.getItem("ct_settings")||"{}")}; } catch(e){}
-function saveSettings(){ try{ localStorage.setItem("ct_settings", JSON.stringify(settings)); }catch(e){} }
-function applySettings(){
-  document.documentElement.setAttribute("data-theme", settings.dark ? "dark" : "light");
-  document.body.classList.toggle("compact", settings.compact);
-  $("pinnedGame").classList.toggle("hidden", !settings.pinned);
-  $("wPinned").classList.toggle("hidden", !settings.pinned);
-  $("setDark").classList.toggle("on", settings.dark);
-  $("setCompact").classList.toggle("on", settings.compact);
-  $("setAutoplay").classList.toggle("on", settings.autoplay);
-  $("setPinned").classList.toggle("on", settings.pinned);
-}
-$("setDark").addEventListener("click", () => { settings.dark = !settings.dark; saveSettings(); applySettings(); });
-$("setCompact").addEventListener("click", () => { settings.compact = !settings.compact; saveSettings(); applySettings(); });
-$("setAutoplay").addEventListener("click", () => { settings.autoplay = !settings.autoplay; saveSettings(); applySettings(); });
-$("setPinned").addEventListener("click", () => { settings.pinned = !settings.pinned; saveSettings(); applySettings(); });
-$("hamb").addEventListener("click", () => { document.body.classList.toggle("mini"); });
-
-/* Navigation */
-const PAGES = ["home","shorts-list","games","watch","submit","chat","profile","settings"];
-const pageEl = name => $(name === "shorts-list" ? "shortsListPage" : name + "Page");
-function showPage(name){
-  closeFeed();
-  PAGES.forEach(p => pageEl(p).classList.toggle("hidden", p !== name));
-  if (name !== "watch"){ stopPlayer(); if (fbRef){ fbRef.off(); fbRef = null; } currentWatch = null; }
-  const activeKey = name === "home" ? (filter === "mine" ? "mine" : filter === "shorts" ? "shorts" : "home") : name === "shorts-list" ? "shorts" : name;
-  document.querySelectorAll(".side-item,.bottomnav button").forEach(b => {
-    const k = b.dataset.filter === "mine" ? "mine" : b.dataset.filter === "shorts" ? "shorts" : b.dataset.page === "home" ? "home" : b.dataset.page;
-    b.classList.toggle("active", k === activeKey);
-  });
-  if (name === "profile") updateProfile();
-  window.scrollTo(0,0);
-}
-document.querySelectorAll("[data-page]").forEach(b => b.addEventListener("click", () => {
-  if (b.dataset.filter !== undefined) setFilter(b.dataset.filter);
-  if (b.dataset.page === "home" && b.dataset.filter === undefined) setFilter("all");
-  if (b.dataset.page === "shorts-list") renderShortsGrid();
-  if (b.dataset.page === "games") renderGamesPage();
-  showPage(b.dataset.page);
-  if (b.dataset.page === "home") renderHome();
-}));
-$("brandLink").addEventListener("click", e => { e.preventDefault(); query=""; $("searchInput").value=""; setFilter("all"); renderHome(); showPage("home"); });
-function setFilter(f){ filter = f; document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("active", c.dataset.filter === f)); }
-document.querySelectorAll("#chips .chip").forEach(b => b.addEventListener("click", () => {
-  setFilter(b.dataset.filter);
-  if (b.dataset.filter === "shorts") { renderShortsGrid(); showPage("shorts-list"); }
-  else { renderHome(); showPage("home"); }
-}));
-function doSearch(){ query = $("searchInput").value.trim().toLowerCase(); renderHome(); renderGamesPage(); showPage("home"); }
-$("searchBtn").addEventListener("click", doSearch);
-$("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
-$("searchInput").addEventListener("input", () => { if (!$("searchInput").value && query){ query=""; renderHome(); } });
-
-/* Link parsing */
-function getEmbedInfo(raw){
-  const u = normalizeUrl(raw);
-  if (!u) return {error:"Valid http ya https link dein."};
-  const host = u.hostname.toLowerCase().replace(/^www\./,"");
-  if (["youtube.com","m.youtube.com","youtu.be","youtube-nocookie.com"].includes(host)){
-    let id = "", isShortUrl = false;
-    if (host === "youtu.be") id = u.pathname.split("/").filter(Boolean)[0] || "";
-    else if (u.pathname === "/watch") id = u.searchParams.get("v") || "";
-    else { const parts = u.pathname.split("/").filter(Boolean); const ix = parts.findIndex(x => ["shorts","embed","live"].includes(x)); if (ix >= 0){ id = parts[ix+1] || ""; isShortUrl = parts[ix] === "shorts"; } }
-    if (!/^[A-Za-z0-9_-]{6,20}$/.test(id)) return {error:"Is YouTube link mein video ID nahi mili."};
-    return {type:"youtube", id, isShortUrl, url:"https://www.youtube.com/watch?v="+id};
-  }
-  if (host === "instagram.com" || host === "m.instagram.com"){
-    const m = u.pathname.match(/^\/(reel|p|tv)\/([A-Za-z0-9_-]+)/);
-    if (!m) return {error:"Public Instagram Reel ya post ka link dein."};
-    return {type:"instagram", url:"https://www.instagram.com/"+m[1]+"/"+m[2]+"/"};
-  }
-  if (host === "vimeo.com"){
-    const id = u.pathname.split("/").filter(Boolean).pop();
-    if (/^\d+$/.test(id||"")) return {type:"vimeo", id, url:"https://vimeo.com/"+id};
-  }
-  if (/\.(mp4|webm|ogg|mov)$/i.test(u.pathname)) return {type:"direct", url:u.href};
-  return {type:"external", url:u.href, host};
-}
-function platLabel(info){ return {youtube:"YouTube",instagram:"Instagram",vimeo:"Vimeo",direct:"Video",external:"Link"}[info.type] || "Link"; }
-
-/* Ad timing from description: lines starting with "AD" */
-function parseAdTimes(desc){
-  const out = [];
-  String(desc || "").split(/\n/).forEach(line => {
-    if (!/^\s*ad\b/i.test(line)) return;
-    (line.match(/\d{1,2}:\d{2}(?::\d{2})?/g) || []).forEach(t => {
-      const p = t.split(":").map(Number);
-      const s = p.length === 3 ? p[0]*3600 + p[1]*60 + p[2] : p[0]*60 + p[1];
-      if (s > 0) out.push(s);
-    });
-  });
-  return [...new Set(out)].sort((a,b) => a - b);
-}
-function cleanDesc(desc){
-  return String(desc || "").split("\n").filter(l => !/^\s*ad\b/i.test(l)).join("\n").trim();
-}
-
-/* Player state (used for ad breaks) */
-function freshPl(){ return {type:null, iframe:null, video:null, times:[], shown:new Set(), endShown:false}; }
-function stopPlayer(){
-  $("playerBox").innerHTML = "";
-  dismissAdFull();
-  pl = freshPl();
-}
-function ytCmd(func){
-  if (pl.iframe && pl.iframe.contentWindow) pl.iframe.contentWindow.postMessage(JSON.stringify({event:"command", func, args:[]}), "*");
-}
-function pausePlayer(){ if (pl.video) pl.video.pause(); else if (pl.type === "youtube") ytCmd("pauseVideo"); }
-function resumePlayer(){ if (pl.video){ pl.video.play().catch(() => {}); } else if (pl.type === "youtube") ytCmd("playVideo"); }
-function onTime(t){
-  if (adOpen || !pl.times.length) return;
-  for (const bp of pl.times){
-    if (!pl.shown.has(bp) && t >= bp){
-      pl.shown.add(bp);
-      pausePlayer();
-      showAdFull(resumePlayer);
-      return;
-    }
-  }
-}
-function onEnded(){
-  if (pl.endShown) return;
-  pl.endShown = true;
-  showAdFull(null);
-}
-/* YouTube sends playback time to us through postMessage (we ask for it with "listening") */
-window.addEventListener("message", e => {
-  if (!pl.iframe || e.source !== pl.iframe.contentWindow) return;
-  let d = e.data;
-  if (typeof d === "string"){ try{ d = JSON.parse(d); }catch(err){ return; } }
-  if (!d || d.event !== "infoDelivery" || !d.info) return;
-  if (typeof d.info.currentTime === "number") onTime(d.info.currentTime);
-  if (d.info.playerState === 0) onEnded();
-});
-
 function mountPlayer(box, info, autoplay){
   box.innerHTML = "";
-  if (info.error){ box.innerHTML = '<div class="embed-note">'+safeText(info.error)+'</div>'; return; }
+  if (info.error){ box.innerHTML = '<div class="embed-note">'+esc(info.error)+'</div>'; return; }
   if (info.type === "direct"){
-    const v = document.createElement("video");
-    v.src = info.url; v.controls = true; v.playsInline = true; v.preload = "metadata";
+    const v = document.createElement("video"); v.src = info.url; v.controls = true; v.playsInline = true; v.preload = "metadata";
     if (autoplay){ v.muted = true; v.autoplay = true; }
     box.appendChild(v); return;
   }
@@ -584,21 +745,20 @@ function mountPlayer(box, info, autoplay){
     box.appendChild(q); loadInstagramEmbed(); return;
   }
   let src = info.url;
+  if (info.type === "youtube") src = "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(info.id)+"?rel=0"+(autoplay?"&autoplay=1&mute=1":"");
   if (info.type === "vimeo") src = "https://player.vimeo.com/video/"+encodeURIComponent(info.id)+(autoplay?"?autoplay=1&muted=1":"");
   const f = document.createElement("iframe"); f.src = src; f.title = "Video player";
   f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
   f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin";
   box.appendChild(f);
 }
-/* Watch page player: tracks ad break times */
 function loadPlayer(info, autoplay, times){
   const box = $("playerBox");
   pl = freshPl(); pl.times = times || []; pl.type = info.type;
   box.innerHTML = "";
-  if (info.error){ box.innerHTML = '<div class="embed-note">'+safeText(info.error)+'</div>'; return; }
+  if (info.error){ box.innerHTML = '<div class="embed-note">'+esc(info.error)+'</div>'; return; }
   if (info.type === "direct"){
-    const v = document.createElement("video");
-    v.src = info.url; v.controls = true; v.playsInline = true; v.preload = "metadata";
+    const v = document.createElement("video"); v.src = info.url; v.controls = true; v.playsInline = true; v.preload = "metadata";
     if (autoplay){ v.muted = true; v.autoplay = true; }
     v.addEventListener("timeupdate", () => onTime(v.currentTime));
     v.addEventListener("ended", onEnded);
@@ -614,142 +774,150 @@ function loadPlayer(info, autoplay, times){
   }
   mountPlayer(box, info, autoplay);
 }
+function loadInstagramEmbed(){
+  if (window.instgrm && window.instgrm.Embeds){ window.instgrm.Embeds.process(); return; }
+  if (window.__igLoading) return; window.__igLoading = true;
+  const s = document.createElement("script"); s.async = true; s.src = "https://www.instagram.com/embed.js";
+  s.onload = () => { window.__igLoading = false; if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process(); };
+  s.onerror = () => { window.__igLoading = false; };
+  document.body.appendChild(s);
+}
 
+/* ===== Upload: preview, gate, publish ===== */
 function checkPreview(){
   const info = getEmbedInfo($("videoUrl").value); previewInfo = info;
   const area = $("previewArea"); area.className = "notice" + (info.error ? " warn" : "");
   if (info.error){ area.textContent = info.error; return false; }
-  area.textContent = "Link pehchana gaya: "+platLabel(info)+". Playback us site ki settings par depend karta hai.";
-  if (info.isShortUrl) $("isShort").checked = true;
-  const holder = document.createElement("div"); holder.className = "player"; holder.style.marginTop = "12px"; area.appendChild(holder);
+  area.textContent = "Link theek hai. Playback us site ki settings par depend karta hai.";
+  const holder = document.createElement("div"); holder.className = "player"; holder.style.marginTop = "10px"; area.appendChild(holder);
   mountPlayer(holder, info, false);
   return true;
 }
 $("previewBtn").addEventListener("click", checkPreview);
 $("videoUrl").addEventListener("input", () => { previewInfo = null; $("previewArea").className = "notice"; $("previewArea").textContent = "Link badla. Preview dobara check karein."; });
-
-/* Upload gate */
 function openGate(payload){
   pendingUpload = payload;
   $("gate").classList.remove("hidden");
   mountAd($("gateAd"), 300, 250, AD_300x250);
   let n = 10;
   $("gateTimer").textContent = n + " second baaki…";
-  $("gateContinue").disabled = true;
-  $("gateClose").classList.add("hidden");
+  $("gateContinue").disabled = true; $("gateClose").classList.add("hidden");
   clearInterval(gateTimerId);
   gateTimerId = setInterval(() => {
     n--;
     if (n > 0){ $("gateTimer").textContent = n + " second baaki…"; return; }
     clearInterval(gateTimerId);
     $("gateTimer").textContent = "Ab aap upload kar sakte hain.";
-    $("gateContinue").disabled = false;
-    $("gateClose").classList.remove("hidden");
+    $("gateContinue").disabled = false; $("gateClose").classList.remove("hidden");
   }, 1000);
 }
-function closeGate(){
-  clearInterval(gateTimerId);
-  $("gate").classList.add("hidden");
-  $("gateAd").innerHTML = "";
-  pendingUpload = null;
-}
+function closeGate(){ clearInterval(gateTimerId); $("gate").classList.add("hidden"); $("gateAd").innerHTML = ""; pendingUpload = null; }
 $("gateClose").addEventListener("click", closeGate);
 $("gateContinue").addEventListener("click", async () => {
   if (!pendingUpload) return closeGate();
-  const payload = pendingUpload;
-  closeGate();
-  await doPublish(payload);
+  const payload = pendingUpload; closeGate(); await doPublish(payload);
 });
-
-/* Views, likes, reports */
-async function recordView(key){
-  if (!currentUser || !key) return;
+$("publishBtn").addEventListener("click", () => {
+  if (!me) return alert("Pehle login karein.");
+  const title = $("videoTitle").value.trim(), url = $("videoUrl").value.trim(), description = $("videoDescription").value.trim();
+  if (!title) return alert("Title dalein.");
+  const info = getEmbedInfo(url); if (info.error) return alert(info.error);
+  if (!previewInfo || normalizeUrl($("videoUrl").value)?.href !== normalizeUrl(url)?.href){ if (!checkPreview()) return; }
+  openGate({title, url: info.url, description, platform: info.type, isShort: composeShort, adTimes: parseAdTimes(description)});
+});
+async function doPublish(p){
+  const btn = $("publishBtn"); btn.disabled = true; btn.textContent = "Publishing…";
   try{
-    const seen = db.ref("creatorViews/"+key+"/"+currentUser.uid);
+    await db.ref("creatorPosts").push({uid:me, handle:myHandle, title:p.title, url:p.url, description:p.description, platform:p.platform, isShort:p.isShort, adTimes:p.adTimes, views:0, supports:0, originals:0, score:0, createdAt:firebase.database.ServerValue.TIMESTAMP});
+    $("videoTitle").value = ""; $("videoUrl").value = ""; $("videoDescription").value = ""; previewInfo = null;
+    $("previewArea").className = "notice"; $("previewArea").textContent = "Post ho gaya.";
+    setFilter("all"); renderHome(); showPage("home");
+  }catch(e){ alert("Publish fail: "+e.message); }
+  finally{ btn.disabled = false; btn.textContent = "Publish"; }
+}
+
+/* ===== Score, views, support, original, follow ===== */
+function bump(key, field, delta){ return db.ref("creatorPosts/"+key+"/"+field).transaction(v => Math.max(0, (v||0) + delta)); }
+async function recordView(key){
+  if (!me || !key) return;
+  try{
+    const seen = db.ref("creatorViews/"+key+"/"+me);
     const snap = await seen.once("value"); if (snap.exists()) return;
     await seen.set(true);
-    await db.ref("creatorPosts/"+key+"/views").transaction(v => (v||0)+1);
+    await bump(key, "views", 1); await bump(key, "score", 1);
   }catch(e){}
 }
-async function toggleLike(key){
-  if (!currentUser) return alert("Connecting… thodi der baad try karein.");
-  const ref = db.ref("creatorLikes/"+key+"/"+currentUser.uid);
+async function toggleSupport(key){
+  if (!me) return alert("Pehle login karein.");
+  const ref = db.ref("creatorSupports/"+key+"/"+me), gRef = db.ref("supportGiven/"+me+"/"+key);
   try{
-    if (likedSet.has(key)){
-      await ref.remove(); likedSet.delete(key);
-      await db.ref("creatorPosts/"+key+"/likes").transaction(v => Math.max(0,(v||0)-1));
-    } else {
-      await ref.set(true); likedSet.add(key);
-      await db.ref("creatorPosts/"+key+"/likes").transaction(v => (v||0)+1);
-    }
-  }catch(e){ alert("Like nahi hua: "+e.message); }
-  refreshLikeUI();
+    if (supportedSet.has(key)){ await ref.remove(); await gRef.remove(); await bump(key,"supports",-1); await bump(key,"score",-3); }
+    else { await ref.set(true); await gRef.set(true); await bump(key,"supports",1); await bump(key,"score",3); }
+  }catch(e){ alert("Support nahi hua: "+e.message); }
 }
-function refreshLikeUI(){
-  if (currentWatch){
-    const p = postsCache[currentWatch] || {};
-    $("wLike").classList.toggle("blue", likedSet.has(currentWatch));
-    $("wLike").textContent = "👍 " + (p.likes||0);
+async function originalClick(key){
+  const p = postsCache[key]; if (!p) return;
+  if (me){
+    try{
+      const r = db.ref("originals/"+key+"/"+me);
+      const s = await r.once("value");
+      if (!s.exists()){ await r.set(true); await bump(key,"originals",1); await bump(key,"score",2); }
+    }catch(e){}
   }
-  document.querySelectorAll("[data-like-for]").forEach(b => {
-    const k = b.dataset.likeFor;
-    b.classList.toggle("liked", likedSet.has(k));
-    b.querySelector(".cnt").textContent = postsCache[k]?.likes || 0;
-  });
+  window.open(p.url, "_blank", "noopener");
 }
-$("wLike").addEventListener("click", () => { if (currentWatch) toggleLike(currentWatch); });
-async function reportPost(key){
-  if (!currentUser) return alert("Connecting… thodi der baad try karein.");
-  if (!confirm("Ye video report karna hai? Admin dekhega.")) return;
+async function toggleFollow(uid){
+  if (!me || uid === me) return;
+  const f = db.ref("follows/"+me+"/"+uid), r = db.ref("followers/"+uid+"/"+me);
   try{
-    await db.ref("creatorReports/"+key+"/"+currentUser.uid).set({reason:"reported", createdAt:firebase.database.ServerValue.TIMESTAMP});
-    alert("Report bhej diya gaya. Shukriya.");
-  }catch(e){ alert("Aap is video ko pehle hi report kar chuke hain."); }
+    if (followingSet.has(uid)){ await f.remove(); await r.remove(); }
+    else { await f.set(true); await r.set(true); }
+  }catch(e){ alert("Follow nahi hua: "+e.message); }
 }
-$("wReport").addEventListener("click", () => { if (currentWatch) reportPost(currentWatch); });
-$("wFeed").addEventListener("click", () => { if (currentWatch) openFeed(currentWatch, "all"); });
+const isFriend = uid => followingSet.has(uid) && followersSet.has(uid);
+function friendIds(){ return [...followingSet].filter(u => followersSet.has(u)); }
 
-/* Cards */
+/* ===== Reports ===== */
+async function reportPost(key){
+  if (!me) return alert("Pehle login karein.");
+  if (!confirm("Ye video report karna hai? Admin dekhega.")) return;
+  try{ await db.ref("creatorReports/"+key+"/"+me).set({reason:"reported", createdAt:firebase.database.ServerValue.TIMESTAMP}); alert("Report bhej diya gaya."); }
+  catch(e){ alert("Aap is video ko pehle hi report kar chuke hain."); }
+}
+
+/* ===== Cards ===== */
 function thumbInner(p, info){
   if (info.type === "youtube") return '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+encodeURIComponent(info.id)+'/hqdefault.jpg">';
   return '<div class="ph" style="background:linear-gradient(135deg,'+colorFor(p.title)+',#222)">▶</div>';
 }
+const isBoosted = p => (p.score || 0) >= BOOST_SCORE;
 function makeCard(key, p){
   const info = getEmbedInfo(p.url || "");
   const c = document.createElement("div"); c.className = "card";
-  c.innerHTML = '<div class="thumb">'+thumbInner(p, info)+'<span class="plat">'+safeText(platLabel(info))+'</span></div>'+
-    '<div class="card-info"><div class="avatar"></div><div style="min-width:0"><div class="card-title">'+safeText(p.title||"Untitled")+'</div><div class="card-meta">Creator '+safeText(shortId(p.uid))+'<br>'+safeText(fmtCount(p.views,"view"))+' • '+safeText(timeAgo(p.createdAt))+'</div></div></div>';
-  paintAvatar(c.querySelector(".avatar"), p.uid);
+  c.innerHTML = '<div class="thumb">'+thumbInner(p, info)+(isBoosted(p)?'<span class="boost-tag">🚀 Boost</span>':'')+'</div>'+
+    '<div class="card-info"><div class="avatar" style="width:32px;height:32px;font-size:12px"></div><div style="min-width:0"><div class="card-title">'+esc(p.title||"Untitled")+'</div><div class="card-meta">@'+esc(authorOf(p))+'<br>'+esc(fmtCount(p.views,"view"))+' • '+esc(timeAgo(p.createdAt))+'</div></div></div>';
+  paintAvatar(c.querySelector(".avatar"), p.uid, authorOf(p));
   c.addEventListener("click", () => openWatch(key));
   return c;
 }
 function makeShortCard(key, p){
   const info = getEmbedInfo(p.url || "");
   const c = document.createElement("div"); c.className = "short-card";
-  c.innerHTML = '<div class="short-thumb">'+(info.type==="youtube"
-      ? '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+encodeURIComponent(info.id)+'/hqdefault.jpg">'
-      : '<div class="ph" style="background:linear-gradient(160deg,'+colorFor(p.title)+',#111)">▶</div>')+
-    '<span class="views">'+safeText(fmtCount(p.views,"view"))+'</span></div><div class="t">'+safeText(p.title||"Short")+'</div>';
+  c.innerHTML = '<div class="short-thumb">'+(info.type==="youtube" ? '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+encodeURIComponent(info.id)+'/hqdefault.jpg">' : '<div class="ph" style="background:linear-gradient(160deg,'+colorFor(p.title)+',#111)">▶</div>')+
+    '<span class="views">'+(isBoosted(p)?'🚀 ':'')+esc(fmtCount(p.views,"view"))+'</span></div><div class="t">'+esc(p.title||"Short")+'</div>';
   c.addEventListener("click", () => openFeed(key, "shorts"));
   return c;
 }
-function sortedEntries(){ return Object.entries(postsCache).sort((a,b) => (b[1].createdAt||0) - (a[1].createdAt||0)); }
-function shortsEntries(){ return sortedEntries().filter(([k,p]) => !!p.isShort); }
+function byBoostThenNew(a, b){ return (isBoosted(b[1]) - isBoosted(a[1])) || ((b[1].createdAt||0) - (a[1].createdAt||0)); }
+function shortsEntries(){ return Object.entries(postsCache).filter(([k,p]) => !!p.isShort).sort((a,b) => ((b[1].score||0) - (a[1].score||0)) || ((b[1].createdAt||0) - (a[1].createdAt||0))); }
 
-/* Games */
-function gameLogo(g){
-  if (g.logo) return g.logo;
-  const u = normalizeUrl(g.url);
-  return u ? "https://www.google.com/s2/favicons?domain="+encodeURIComponent(u.hostname)+"&sz=128" : "";
-}
-function allGames(){
-  return Object.entries({...gamesCache, ...BUILTIN_GAMES}).sort((a,b) => (b[1].builtin?1:0) - (a[1].builtin?1:0) || (b[1].createdAt||0) - (a[1].createdAt||0));
-}
+/* ===== Games ===== */
+function gameLogo(g){ if (g.logo) return g.logo; const u = normalizeUrl(g.url); return u ? "https://www.google.com/s2/favicons?domain="+encodeURIComponent(u.hostname)+"&sz=128" : ""; }
+function allGames(){ return Object.entries({...gamesCache, ...BUILTIN_GAMES}).sort((a,b) => (b[1].builtin?1:0) - (a[1].builtin?1:0) || (b[1].createdAt||0) - (a[1].createdAt||0)); }
 function gameCardEl(g){
   const d = document.createElement("div"); d.className = "game-card";
   const logo = gameLogo(g);
-  d.innerHTML = '<div class="game-logo">'+(logo ? '<img alt="" src="'+safeText(logo)+'" onerror="this.parentNode.textContent=\'🎮\'">' : '🎮')+'</div>'+
-    '<div class="game-title">'+safeText(g.title||"Game")+'</div><div class="small">'+safeText(normalizeUrl(g.url)?.hostname||"")+'</div>';
+  d.innerHTML = '<div class="game-logo">'+(logo ? '<img alt="" src="'+esc(logo)+'" onerror="this.parentNode.textContent=\'🎮\'">' : '🎮')+'</div><div class="game-title">'+esc(g.title||"Game")+'</div>';
   d.addEventListener("click", () => window.open(g.url, "_blank", "noopener,noreferrer"));
   return d;
 }
@@ -766,7 +934,7 @@ function renderGamesPage(){
   list.forEach(([k,g]) => grid.appendChild(gameCardEl(g)));
 }
 
-/* Home feed: native ad after every 6 videos */
+/* ===== Home feed ===== */
 function renderHome(){
   const shelfWrap = $("shortsShelfWrap"), shelf = $("shortsShelf");
   const showShelf = filter === "all" && !query;
@@ -777,18 +945,18 @@ function renderHome(){
   renderGamesShelf();
 
   const list = $("postList"); list.innerHTML = "";
-  let entries = sortedEntries().filter(([k,p]) => {
-    if (filter === "mine") return currentUser && p.uid === currentUser.uid;
+  let entries = Object.entries(postsCache).filter(([k,p]) => {
+    if (filter === "mine") return p.uid === me;
     if (filter === "shorts") return !!p.isShort;
-    if (filter === "all") return !p.isShort;
-    if (filter === "external") return !p.isShort && (p.platform === "external" || p.platform === "direct");
-    if (filter === "direct") return p.platform === "direct";
-    return p.platform === filter && !p.isShort;
+    if (filter === "boost") return isBoosted(p);
+    if (filter === "following") return followingSet.has(p.uid);
+    return !p.isShort;
   });
-  if (query) entries = entries.filter(([k,p]) => ((p.title||"")+" "+(p.description||"")).toLowerCase().includes(query));
+  if (query) entries = entries.filter(([k,p]) => ((p.title||"")+" "+(p.description||"")+" "+(p.handle||"")).toLowerCase().includes(query));
+  entries.sort(byBoostThenNew);
   if (filter === "shorts"){ shelfWrap.classList.add("hidden"); list.className = "grid"; }
   if (!entries.length){
-    list.innerHTML = '<div class="empty">'+(Object.keys(postsCache).length ? "Koi video match nahi hua." : "Abhi koi video nahi. Pehle link share karein.")+'</div>';
+    list.innerHTML = '<div class="empty">'+(Object.keys(postsCache).length ? "Koi video nahi mila." : "Abhi koi video nahi. ＋ se upload karein.")+'</div>';
     return;
   }
   if (filter === "shorts"){ list.innerHTML = ""; entries.forEach(([k,p]) => list.appendChild(makeShortCard(k,p))); return; }
@@ -796,47 +964,19 @@ function renderHome(){
     list.appendChild(makeCard(k,p));
     if ((i+1) % 6 === 0){
       const slot = document.createElement("div"); slot.className = "native-slot";
-      const inner = document.createElement("div"); inner.style.cssText = "width:100%;max-width:640px";
-      slot.appendChild(inner);
-      mountAd(inner, "100%", 280, AD_NATIVE);
-      list.appendChild(slot);
+      const inner = document.createElement("div"); inner.style.cssText = "width:100%;max-width:620px";
+      slot.appendChild(inner); mountAd(inner, "100%", 280, AD_NATIVE); list.appendChild(slot);
     }
   });
 }
 function renderShortsGrid(){
   const g = $("shortsGrid"); g.innerHTML = "";
   const entries = shortsEntries();
-  if (!entries.length){ g.innerHTML = '<div class="empty">Abhi koi Short nahi. Video share karte waqt "Ye Short hai" tick karein.</div>'; return; }
+  if (!entries.length){ g.innerHTML = '<div class="empty">Abhi koi Short nahi. ＋ se Short upload karein.</div>'; return; }
   entries.forEach(([k,p]) => g.appendChild(makeShortCard(k,p)));
 }
-function loadPosts(){
-  db.ref("creatorPosts").orderByChild("createdAt").limitToLast(300).on("value", snap => {
-    postsCache = snap.val() || {};
-    renderHome(); updateProfile();
-    if (!$("shortsListPage").classList.contains("hidden")) renderShortsGrid();
-    if (currentWatch){
-      if (!postsCache[currentWatch]) showPage("home");
-      else { $("wViews").textContent = fmtCount(postsCache[currentWatch].views,"view"); refreshLikeUI(); }
-    }
-    document.querySelectorAll("[data-like-for]").forEach(b => b.querySelector(".cnt").textContent = postsCache[b.dataset.likeFor]?.likes || 0);
-  }, err => { $("postList").innerHTML = '<div class="empty">Posts load nahi hue: '+safeText(err.message)+'</div>'; });
-}
-function loadGames(){
-  db.ref("creatorGames").limitToLast(200).on("value", snap => {
-    gamesCache = snap.val() || {};
-    renderGamesShelf();
-    if (!$("gamesPage").classList.contains("hidden")) renderGamesPage();
-  }, () => {});
-}
-function loadMyLikes(){
-  db.ref("creatorLikes").on("value", snap => {
-    likedSet = new Set();
-    Object.entries(snap.val() || {}).forEach(([key, users]) => { if (users && currentUser && users[currentUser.uid]) likedSet.add(key); });
-    refreshLikeUI();
-  }, () => {});
-}
 
-/* Vertical feed: native ad after every 4 items, like YouTube Shorts */
+/* ===== Vertical feed (shorts / all). Native ad after every 4 items. ===== */
 function nativeFeedItem(){
   const item = document.createElement("div"); item.className = "feed-item"; item.dataset.ad = "1";
   const box = document.createElement("div"); box.className = "feed-embed";
@@ -847,28 +987,30 @@ function nativeFeedItem(){
   item.appendChild(lbl);
   return item;
 }
+function feedSide(k, p){
+  const side = document.createElement("div"); side.className = "feed-side";
+  side.innerHTML = '<div><button data-sup>👍</button><span class="cnt">'+(p.supports||0)+'</span></div>'+
+    '<div><button data-share>↗</button>Share</div><div><button data-rep>⚠</button>Report</div><div><button data-fb>💬</button>Feedback</div>';
+  side.querySelector("[data-sup]").addEventListener("click", e => { e.stopPropagation(); toggleSupport(k); });
+  side.querySelector("[data-share]").addEventListener("click", e => { e.stopPropagation(); openShare(k); });
+  side.querySelector("[data-rep]").addEventListener("click", e => { e.stopPropagation(); reportPost(k); });
+  side.querySelector("[data-fb]").addEventListener("click", e => { e.stopPropagation(); closeFeed(); openWatch(k); });
+  return side;
+}
 function openFeed(startKey, mode){
-  let entries = mode === "shorts" ? shortsEntries() : sortedEntries();
+  let entries = mode === "shorts" ? shortsEntries() : Object.entries(postsCache).sort(byBoostThenNew);
   if (!entries.length) return;
   if (!entries.some(([k]) => k === startKey)){ const p = postsCache[startKey]; if (p) entries = [[startKey,p], ...entries]; }
   const ov = $("feedOverlay"); ov.innerHTML = "";
   entries.forEach(([k,p], i) => {
     const info = getEmbedInfo(p.url || "");
     const item = document.createElement("div"); item.className = "feed-item"; item.dataset.key = k;
-    const box = document.createElement("div"); box.className = "feed-embed";
-    box.dataset.info = JSON.stringify(info);
+    const box = document.createElement("div"); box.className = "feed-embed"; box.dataset.info = JSON.stringify(info);
     item.appendChild(box);
     const meta = document.createElement("div"); meta.className = "feed-meta";
-    meta.innerHTML = '<div class="t">'+safeText(p.title||"Video")+'</div><div class="small" style="color:#ddd">Creator '+safeText(shortId(p.uid))+' • '+safeText(fmtCount(p.views,"view"))+'</div>';
+    meta.innerHTML = '<div class="t">'+esc(p.title||"Video")+'</div><div class="small" style="color:#ddd">@'+esc(authorOf(p))+' • '+esc(fmtCount(p.views,"view"))+'</div>';
     item.appendChild(meta);
-    const side = document.createElement("div"); side.className = "feed-side";
-    side.innerHTML = '<div><button data-like-for="'+safeText(k)+'">👍</button><span class="cnt">'+(p.likes||0)+'</span></div>'+
-      '<div><button data-open>↗</button>Original</div><div><button data-rep>⚠</button>Report</div><div><button data-fb>💬</button>Feedback</div>';
-    side.querySelector("[data-like-for]").addEventListener("click", e => { e.stopPropagation(); toggleLike(k); });
-    side.querySelector("[data-open]").addEventListener("click", e => { e.stopPropagation(); window.open(p.url, "_blank", "noopener"); });
-    side.querySelector("[data-rep]").addEventListener("click", e => { e.stopPropagation(); reportPost(k); });
-    side.querySelector("[data-fb]").addEventListener("click", e => { e.stopPropagation(); closeFeed(); openWatch(k); });
-    item.appendChild(side);
+    item.appendChild(feedSide(k, p));
     ov.appendChild(item);
     if ((i+1) % 4 === 0) ov.appendChild(nativeFeedItem());
   });
@@ -890,7 +1032,10 @@ function openFeed(startKey, mode){
   ov.querySelectorAll(".feed-item").forEach(i => feedObserver.observe(i));
   const target = ov.querySelector('[data-key="'+startKey+'"]');
   if (target) target.scrollIntoView({behavior:"auto", block:"start"});
-  refreshLikeUI();
+  ov.querySelectorAll("[data-sup]").forEach(() => {});
+  ov.querySelectorAll(".feed-item[data-key]").forEach(item => {
+    const b = item.querySelector("[data-sup]"); if (b) b.classList.toggle("on", supportedSet.has(item.dataset.key));
+  });
 }
 function closeFeed(){
   const ov = $("feedOverlay"); if (ov.classList.contains("hidden")) return;
@@ -900,7 +1045,18 @@ function closeFeed(){
 }
 $("feedClose").addEventListener("click", closeFeed);
 
-/* Watch page: pre-roll ad, then video. Mid-roll ads at description timings. Post-roll at the end. */
+/* ===== Watch page ===== */
+function paintWatchControls(key){
+  const p = postsCache[key] || {};
+  $("wSupport").classList.toggle("on", supportedSet.has(key));
+  $("wSupport").textContent = "👍 " + (p.supports || 0);
+  const mine = p.uid === me;
+  $("wFollow").classList.toggle("hidden", mine);
+  $("wFollow").textContent = followingSet.has(p.uid) ? "Following" : "Follow";
+  $("wFollow").classList.toggle("on", followingSet.has(p.uid));
+  $("wDelete").classList.toggle("hidden", !mine);
+  $("wViews").textContent = fmtCount(p.views,"view") + (isBoosted(p) ? " • 🚀 Boosted" : "");
+}
 function openWatch(key){
   const p = postsCache[key]; if (!p) return;
   if (p.isShort){ openFeed(key, "shorts"); return; }
@@ -914,23 +1070,25 @@ function openWatch(key){
   $("wNote").classList.toggle("hidden", !(info.type === "external" || info.type === "direct"));
   recordView(key);
   $("wTitle").textContent = p.title || "Untitled video";
-  paintAvatar($("wAvatar"), p.uid);
-  $("wCreator").textContent = "Creator " + shortId(p.uid);
+  paintAvatar($("wAvatar"), p.uid, authorOf(p));
+  $("wCreator").textContent = "@" + authorOf(p);
   $("wDate").textContent = new Date(p.createdAt || Date.now()).toLocaleString() + " • " + timeAgo(p.createdAt);
-  $("wViews").textContent = fmtCount(p.views,"view");
   $("wDesc").textContent = cleanDesc(p.description) || "Koi feedback request nahi.";
-  $("wOpen").href = p.url || "#";
-  $("wDelete").classList.toggle("hidden", !(currentUser && p.uid === currentUser.uid));
+  paintWatchControls(key);
+  $("wOriginal").onclick = () => originalClick(key);
+  $("wSupport").onclick = () => toggleSupport(key);
+  $("wShare").onclick = () => openShare(key);
+  $("wFollow").onclick = () => toggleFollow(p.uid);
+  $("wReport").onclick = () => reportPost(key);
+  $("wFeed").onclick = () => openFeed(key, "all");
   $("wDelete").onclick = async () => { if (confirm("Ye post delete karein?")){ try{ await db.ref("creatorPosts/"+key).remove(); showPage("home"); }catch(e){ alert(e.message); } } };
-  refreshLikeUI();
-  if (currentUser) paintAvatar($("fbAvatar"), currentUser.uid);
+  paintAvatar($("fbAvatar"), me, myHandle);
   $("fbText").value = ""; $("fbStatus").textContent = ""; $("fbList").innerHTML = "";
   $("fbSend").onclick = async () => {
     const message = $("fbText").value.trim();
     if (!message) return alert("Pehle feedback likhein.");
-    if (!currentUser) return alert("Connecting… thodi der baad try karein.");
     try{
-      await db.ref("creatorFeedback/"+key).push({fromUid:currentUser.uid, message, createdAt:firebase.database.ServerValue.TIMESTAMP});
+      await db.ref("creatorFeedback/"+key).push({fromUid:me, fromHandle:myHandle, message, createdAt:firebase.database.ServerValue.TIMESTAMP});
       $("fbText").value = ""; $("fbStatus").textContent = "Feedback creator tak pahunch gaya.";
     }catch(e){ alert("Feedback nahi gaya: "+e.message); }
   };
@@ -941,91 +1099,168 @@ function openWatch(key){
     const box = $("fbList"); box.innerHTML = "";
     items.forEach(f => {
       const d = document.createElement("div"); d.className = "fb-item";
-      d.innerHTML = '<div class="avatar"></div><div style="min-width:0;overflow-wrap:anywhere"><div><strong>'+safeText(shortId(f.fromUid))+'</strong> <span class="small">'+safeText(timeAgo(f.createdAt))+'</span></div><div>'+safeText(f.message)+'</div></div>';
-      paintAvatar(d.querySelector(".avatar"), f.fromUid); box.appendChild(d);
+      d.innerHTML = '<div class="avatar" style="width:30px;height:30px;font-size:12px"></div><div style="min-width:0"><strong>@'+esc(f.fromHandle||"user")+'</strong> <span class="small">'+esc(timeAgo(f.createdAt))+'</span><div>'+esc(f.message)+'</div></div>';
+      paintAvatar(d.querySelector(".avatar"), f.fromUid, f.fromHandle); box.appendChild(d);
     });
   }, () => {});
   const up = $("upNext"); up.innerHTML = "";
-  sortedEntries().filter(([k,q]) => k !== key && !q.isShort).slice(0,12).forEach(([k,q]) => {
+  Object.entries(postsCache).filter(([k,q]) => k !== key && !q.isShort).sort(byBoostThenNew).slice(0,12).forEach(([k,q]) => {
     const qi = getEmbedInfo(q.url||"");
     const d = document.createElement("div"); d.className = "up-item";
-    d.innerHTML = '<div class="thumb">'+thumbInner(q, qi)+'</div><div style="min-width:0"><div class="card-title">'+safeText(q.title||"Untitled")+'</div><div class="card-meta">Creator '+safeText(shortId(q.uid))+'<br>'+safeText(fmtCount(q.views,"view"))+'</div></div>';
+    d.innerHTML = '<div class="thumb">'+thumbInner(q, qi)+'</div><div style="min-width:0"><div class="card-title">'+esc(q.title||"Untitled")+'</div><div class="card-meta">@'+esc(authorOf(q))+'<br>'+esc(fmtCount(q.views,"view"))+'</div></div>';
     d.addEventListener("click", () => openWatch(k)); up.appendChild(d);
   });
 }
 
-/* Publish: validate, then upload gate, then save */
-$("publishBtn").addEventListener("click", () => {
-  if (!currentUser) return alert("Please wait, connecting…");
-  const title = $("videoTitle").value.trim(), url = $("videoUrl").value.trim(), description = $("videoDescription").value.trim();
-  if (!title) return alert("Video title dalein.");
-  const info = getEmbedInfo(url); if (info.error) return alert(info.error);
-  if (!previewInfo || normalizeUrl($("videoUrl").value)?.href !== normalizeUrl(url)?.href){ if (!checkPreview()) return; }
-  openGate({title, url: info.url, description, platform: info.type, isShort: $("isShort").checked, adTimes: parseAdTimes(description)});
-});
-async function doPublish(payload){
-  const btn = $("publishBtn"); btn.disabled = true; btn.textContent = "Publishing…";
-  try{
-    await db.ref("creatorPosts").push({uid:currentUser.uid, title:payload.title, url:payload.url, description:payload.description, platform:payload.platform, isShort:payload.isShort, adTimes:payload.adTimes, views:0, likes:0, createdAt:firebase.database.ServerValue.TIMESTAMP});
-    $("videoTitle").value = ""; $("videoUrl").value = ""; $("videoDescription").value = ""; $("isShort").checked = false; previewInfo = null;
-    $("previewArea").className = "notice"; $("previewArea").textContent = "Post ho gaya.";
-    setFilter("all"); renderHome(); showPage("home");
-  }catch(e){ alert("Publish fail: "+e.message); }
-  finally{ btn.disabled = false; btn.textContent = "Publish link"; }
+/* ===== Share (only to friends who follow you back) ===== */
+function openShare(key){
+  const ids = friendIds();
+  const list = $("shareList"); list.innerHTML = "";
+  if (!ids.length){ list.innerHTML = '<div class="small">Abhi koi friend nahi hai. Kisi ko follow karein aur wo aapko follow back kare.</div>'; }
+  ids.forEach(uid => {
+    const r = document.createElement("div"); r.className = "row";
+    r.innerHTML = '<div class="avatar" style="width:36px;height:36px"></div><div class="grow"><strong>@'+esc(getHandle(uid)||"…")+'</strong></div><button class="btn blue sm">Bhejein</button>';
+    paintAvatar(r.querySelector(".avatar"), uid, getHandle(uid));
+    r.querySelector("button").addEventListener("click", async () => {
+      try{ await sendDM(uid, "", key); alert("Video bhej diya gaya."); $("shareSheet").classList.add("hidden"); }
+      catch(e){ alert("Nahi bhej paye: "+e.message); }
+    });
+    list.appendChild(r);
+  });
+  $("shareSheet").classList.remove("hidden");
 }
 
-/* Chat */
-function loadChat(){
-  db.ref("globalChat").limitToLast(100).on("value", snap => {
-    const box = $("chatMessages"); box.innerHTML = "";
-    const entries = Object.values(snap.val() || {}).sort((a,b) => (a.createdAt||0) - (b.createdAt||0));
-    if (!entries.length){ box.innerHTML = '<div class="empty">Abhi koi message nahi.</div>'; return; }
-    entries.forEach(m => {
-      const div = document.createElement("div"); div.className = "message";
-      div.innerHTML = '<div class="avatar"></div><div class="bubble"><strong>'+safeText(shortId(m.uid))+(m.uid===currentUser?.uid?' (you)':'')+'</strong> <span class="small">'+safeText(new Date(m.createdAt||Date.now()).toLocaleTimeString())+'</span><div>'+safeText(m.message)+'</div></div>';
-      paintAvatar(div.querySelector(".avatar"), m.uid); box.appendChild(div);
-    });
-    box.scrollTop = box.scrollHeight;
-  }, err => { $("chatMessages").innerHTML = '<div class="empty">Chat unavailable: '+safeText(err.message)+'</div>'; });
+/* ===== Friends page: friends and direct chat ===== */
+function showFriendsTab(which){
+  $("tabFriends").classList.toggle("active", which === "friends");
+  $("tabGlobal").classList.toggle("active", which === "global");
+  $("friendsPanel").classList.toggle("hidden", which !== "friends");
+  $("globalPanel").classList.toggle("hidden", which !== "global");
+}
+$("tabFriends").addEventListener("click", () => showFriendsTab("friends"));
+$("tabGlobal").addEventListener("click", () => showFriendsTab("global"));
+function renderFriendList(){
+  const list = $("friendList"); list.innerHTML = "";
+  const ids = friendIds();
+  if (!ids.length){ list.innerHTML = '<div class="empty">Abhi koi friend nahi. Kisi ko follow karein, wo aapko follow back kare to friend ban jayega.</div>'; return; }
+  ids.forEach(uid => {
+    const d = document.createElement("div"); d.className = "friend";
+    d.innerHTML = '<div class="avatar" style="width:40px;height:40px"></div><div style="min-width:0"><strong>@'+esc(getHandle(uid)||"…")+'</strong></div>';
+    paintAvatar(d.querySelector(".avatar"), uid, getHandle(uid));
+    d.addEventListener("click", () => openDM(uid));
+    list.appendChild(d);
+  });
+}
+function cidWith(uid){ return [me, uid].sort().join("_"); }
+function openDM(uid){
+  dmWith = uid;
+  $("friendList").classList.add("hidden");
+  $("dmPanel").classList.remove("hidden");
+  $("dmTitle").textContent = "@" + getHandle(uid);
+  if (dmRef) dmRef.off();
+  dmRef = db.ref("dms/"+cidWith(uid)).limitToLast(100);
+  dmRef.on("value", snap => renderDM(snap.val() || {}), () => { $("dmBox").innerHTML = '<div class="empty">Chat load nahi hua.</div>'; });
+}
+$("dmBack").addEventListener("click", () => {
+  if (dmRef){ dmRef.off(); dmRef = null; }
+  dmWith = null;
+  $("dmPanel").classList.add("hidden");
+  $("friendList").classList.remove("hidden");
+  renderFriendList();
+});
+function renderDM(obj){
+  const box = $("dmBox"); box.innerHTML = "";
+  const items = Object.values(obj).sort((a,b) => (a.createdAt||0) - (b.createdAt||0));
+  if (!items.length){ box.innerHTML = '<div class="empty">Abhi koi message nahi.</div>'; return; }
+  items.forEach(m => {
+    const d = document.createElement("div"); d.className = "bubble" + (m.uid === me ? " me" : "");
+    let inner = "";
+    if (m.text) inner += '<div>'+esc(m.text)+'</div>';
+    if (m.videoId){
+      const v = postsCache[m.videoId];
+      inner += '<div class="vid"><strong>'+esc(v ? v.title : "Video")+'</strong><div class="small">'+(v ? "@"+esc(authorOf(v)) : "Ye video ab nahi hai")+'</div>'+
+        (v ? '<button class="btn sm blue" style="margin-top:6px" data-watch="'+esc(m.videoId)+'">Watch</button>' : '')+'</div>';
+    }
+    d.innerHTML = inner;
+    const wb = d.querySelector("[data-watch]");
+    if (wb) wb.addEventListener("click", () => openWatch(wb.dataset.watch));
+    box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+async function sendDM(to, text, videoId){
+  if (!isFriend(to)) throw new Error("Sirf friends ko message ya video bhej sakte hain.");
+  await db.ref("dms/"+cidWith(to)).push({uid:me, to, text:text||"", videoId:videoId||"", createdAt:firebase.database.ServerValue.TIMESTAMP});
+}
+$("dmSend").addEventListener("click", async () => {
+  const t = $("dmInput").value.trim(); if (!t || !dmWith) return;
+  try{ await sendDM(dmWith, t, ""); $("dmInput").value = ""; }catch(e){ alert(e.message); }
+});
+$("dmInput").addEventListener("keydown", e => { if (e.key === "Enter") $("dmSend").click(); });
+
+/* Global chat */
+function renderGlobalChat(obj){
+  const box = $("chatMessages"); box.innerHTML = "";
+  const entries = Object.values(obj).sort((a,b) => (a.createdAt||0) - (b.createdAt||0));
+  if (!entries.length){ box.innerHTML = '<div class="empty">Abhi koi message nahi.</div>'; return; }
+  entries.forEach(m => {
+    const d = document.createElement("div"); d.className = "message";
+    d.innerHTML = '<div class="avatar" style="width:28px;height:28px;font-size:12px"></div><div class="bubble"><strong>@'+esc(m.handle||getHandle(m.uid)||"user")+'</strong> <span class="small">'+esc(new Date(m.createdAt||Date.now()).toLocaleTimeString())+'</span><div>'+esc(m.message)+'</div></div>';
+    paintAvatar(d.querySelector(".avatar"), m.uid, m.handle); box.appendChild(d);
+  });
+  box.scrollTop = box.scrollHeight;
 }
 $("sendChatBtn").addEventListener("click", sendChat);
 $("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
 async function sendChat(){
-  const input = $("chatInput"), message = input.value.trim(); if (!message) return;
-  if (!currentUser) return alert("Connecting…");
-  if (/https?:\/\/|www\./i.test(message)) return alert("Chat mein links allowed nahi hain.");
-  const btn = $("sendChatBtn"); btn.disabled = true;
-  try{ await db.ref("globalChat").push({uid:currentUser.uid, message, createdAt:firebase.database.ServerValue.TIMESTAMP}); input.value = ""; }
+  const input = $("chatInput"), message = input.value.trim(); if (!message || !me) return;
+  if (/https?:\/\/|www\./i.test(message)) return alert("Global chat mein links allowed nahi hain.");
+  try{ await db.ref("globalChat").push({uid:me, handle:myHandle, message, createdAt:firebase.database.ServerValue.TIMESTAMP}); input.value = ""; }
   catch(e){ alert("Message nahi gaya: "+e.message); }
-  finally{ btn.disabled = false; }
 }
 
-/* Profile */
-function updateProfile(){
-  if (!currentUser) return;
-  $("profileId").textContent = shortId(currentUser.uid);
-  $("profileIdSmall").textContent = "ID " + shortId(currentUser.uid);
-  $("myPostCount").textContent = Object.values(postsCache).filter(p => p.uid === currentUser.uid).length;
-  paintAvatar($("profAvatar"), currentUser.uid); paintAvatar($("topAvatar"), currentUser.uid);
+/* ===== Profile ===== */
+const settings = {dark:true, compact:false, autoplay:false, pinned:true};
+try { Object.assign(settings, JSON.parse(localStorage.getItem("ct_settings")||"{}")); } catch(e){}
+function saveSettings(){ try{ localStorage.setItem("ct_settings", JSON.stringify(settings)); }catch(e){} }
+function applySettings(){
+  document.documentElement.setAttribute("data-theme", settings.dark ? "dark" : "light");
+  document.body.classList.toggle("compact", settings.compact);
+  $("pinnedGame").classList.toggle("hidden", !settings.pinned);
+  $("setDark").classList.toggle("on", settings.dark);
+  $("setCompact").classList.toggle("on", settings.compact);
+  $("setAutoplay").classList.toggle("on", settings.autoplay);
+  $("setPinned").classList.toggle("on", settings.pinned);
 }
-
-/* Start */
-async function start(){
-  applySettings();
-  mountAd($("adTop"), 320, 50, AD_320x50);
-  renderGamesShelf();
-  try{
-    firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.database();
-    if (!auth.currentUser) await auth.signInAnonymously();
-    currentUser = auth.currentUser;
-    updateProfile();
-    loadPosts(); loadGames(); loadMyLikes(); loadChat();
-  }catch(e){
-    $("postList").innerHTML = '<div class="empty">Firebase connect nahi hua: '+safeText(e.message)+'<br>Anonymous sign-in on karein aur rules set karein.</div>';
-    $("chatMessages").innerHTML = '<div class="empty">Chat connect nahi hua.</div>';
+[["setDark","dark"],["setCompact","compact"],["setAutoplay","autoplay"],["setPinned","pinned"]].forEach(([id,k]) =>
+  $(id).addEventListener("click", () => { settings[k] = !settings[k]; saveSettings(); applySettings(); renderHome(); }));
+function listHandles(ids, el){
+  el.innerHTML = ids.length ? "" : "Abhi koi nahi.";
+  ids.forEach(uid => { const s = document.createElement("span"); s.style.cssText = "display:inline-block;background:var(--bg2);border-radius:12px;padding:4px 10px;margin:3px"; s.textContent = "@" + (getHandle(uid) || "…"); el.appendChild(s); });
+}
+async function renderProfile(){
+  if (!me) return;
+  $("stFollowers").textContent = followersSet.size;
+  $("stFollowing").textContent = followingSet.size;
+  const mine = Object.entries(postsCache).filter(([k,p]) => p.uid === me);
+  $("stPosts").textContent = mine.length;
+  $("stSupports").textContent = mine.reduce((s,[k,p]) => s + (p.supports||0), 0);
+  listHandles([...followersSet], $("followersList"));
+  listHandles([...followingSet], $("followingList"));
+  const given = [...supportedSet].map(k => postsCache[k] ? authorOf(postsCache[k]) : null).filter(Boolean);
+  $("supGivenList").textContent = given.length ? "" : "Abhi koi support nahi.";
+  listHandles([...new Set(given)].map(h => h), $("supGivenList")); // shows creator handles
+  const gotIds = new Set();
+  for (const [k] of mine){
+    try{ const s = await db.ref("creatorSupports/"+k).once("value"); Object.keys(s.val() || {}).forEach(u => gotIds.add(u)); }catch(e){}
   }
+  listHandles([...gotIds], $("supGotList"));
 }
-start();
+
+/* ===== Start ===== */
+applySettings();
+mountAd($("adTop"), 320, 50, AD_320x50);
+renderGamesShelf();
 </script>
 </body>
 </html>
