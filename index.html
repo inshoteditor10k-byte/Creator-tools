@@ -168,6 +168,8 @@ textarea{min-height:80px;resize:vertical}
 .chat-box{height:50vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
 .message{display:flex;gap:8px;margin:8px 0;overflow-wrap:anywhere}.message .bubble{max-width:82%}
 
+.footer-note{text-align:center;font-size:12px;color:var(--muted);padding:20px 0}
+.footer-note a{color:var(--blue)}
 .bottomnav{display:none;position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--line);z-index:50;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}
 .bottomnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px;flex:1}
 .bottomnav .ic{font-size:19px}.bottomnav .active{font-weight:700}
@@ -219,6 +221,7 @@ textarea{min-height:80px;resize:vertical}
     <button class="linkbtn hidden" id="forgotBtn" style="background:none">Password bhool gaye? Reset link bhejein</button>
     <div class="msg" id="authMsg"></div>
     <div class="small" style="margin-top:8px">Login ke liye handle ya email dono chalenge, password wahi jo account banate waqt diya tha.</div>
+    <div class="footer-note" style="padding:10px 0 0"><a href="#" id="linkTerms">Terms &amp; Conditions</a> • <a href="#" id="linkPrivacy">Privacy Policy</a></div>
   </div>
 </div>
 
@@ -270,6 +273,7 @@ textarea{min-height:80px;resize:vertical}
           <div class="shelf" id="gamesShelf"></div>
         </div>
         <div id="postList" class="grid"><div class="empty">Loading…</div></div>
+        <div class="footer-note">Total registered users: <b class="userCountTxt">…</b><br><a href="#" data-legal="terms">Terms &amp; Conditions</a> • <a href="#" data-legal="privacy">Privacy Policy</a></div>
       </div>
     </section>
 
@@ -345,6 +349,7 @@ textarea{min-height:80px;resize:vertical}
         <div class="setting"><div><strong>Compact grid</strong></div><div class="switch" id="setCompact" role="switch"></div></div>
         <div class="setting"><div><strong>Autoplay</strong></div><div class="switch" id="setAutoplay" role="switch"></div></div>
         <div class="setting" style="border:0"><div><strong>Pinned game dikhayein</strong></div><div class="switch" id="setPinned" role="switch"></div></div>
+        <div class="footer-note" style="padding:14px 0 0">Total registered users: <b class="userCountTxt">…</b><br><a href="#" data-legal="terms">Terms &amp; Conditions</a> • <a href="#" data-legal="privacy">Privacy Policy</a></div>
         <button class="btn red" id="logoutBtn" style="width:100%;margin-top:12px">Logout</button>
       </div>
     </div></section>
@@ -430,6 +435,13 @@ textarea{min-height:80px;resize:vertical}
   </div>
 </div>
 
+<!-- Terms and privacy -->
+<div id="legalSheet" class="sheet-bg hidden">
+  <div class="sheet" style="max-width:640px">
+    <h2><span id="legalTitle"></span> <button class="icon-btn" data-close>✕</button></h2>
+    <div id="legalBody" style="font-size:13px;line-height:1.6"></div>
+  </div>
+</div>
 <div id="feedOverlay" class="feed-ov hidden"></div>
 <button id="feedClose" class="feed-close hidden" aria-label="Close">✕</button>
 
@@ -1302,6 +1314,45 @@ async function renderProfile(){
   }
   listHandles([...gotIds], $("supGotList"));
 }
+
+/* Terms, privacy, and the real user count */
+const LEGAL = {
+  terms: '<p><b>Last updated:</b> [date]</p>' +
+    '<h3>1. Service</h3><p>CreatorTube ek video share aur feedback platform hai. Aap sirf wahi link share karein jinka adhikar aapke paas hai.</p>' +
+    '<h3>2. Account</h3><p>Handle, naam aur email se account banta hai. Password ki suraksha ki zimmedari aapki hai. Ek insaan ek se zyada fake account na banaye.</p>' +
+    '<h3>3. Content</h3><p>Aap jo link share karte hain uski zimmedari aapki hai. Copyright todna, nafrat failana, hinsa, nudity, fraud, ya kisi ki privacy ka ulanghan allowed nahi hai.</p>' +
+    '<h3>4. Third-party platforms</h3><p>Videos YouTube, Instagram, Vimeo ya doosri sites par host hote hain. Unki terms bhi lagu hongi.</p>' +
+    '<h3>5. Report aur removal</h3><p>Koi bhi user video ya account report kar sakta hai. Violation par content hataya ja sakta hai aur account band ho sakta hai.</p>' +
+    '<h3>6. Boost aur support</h3><p>Boost score views, support aur clicks se banta hai. Fake activity, bots ya automation allowed nahi hai.</p>' +
+    '<h3>7. Ads</h3><p>Site par third-party ads dikh sakte hain. Fake clicks allowed nahi hain.</p>' +
+    '<h3>8. Koi guarantee nahi</h3><p>Service "jaisi hai" aadhar par di jaati hai. Video chalega ya nahi, ye us platform ki settings par depend karta hai.</p>' +
+    '<h3>9. Liability</h3><p>Kisi bhi nuksan ke liye CreatorTube jimmedar nahi hoga, jahan kanoon anumati de.</p>' +
+    '<h3>10. Contact</h3><p>[aapka support email yahan likhein]</p>',
+  privacy: '<p><b>Last updated:</b> [date]</p>' +
+    '<h3>1. Hum kya data lete hain</h3><p>Handle, naam, email, password (encrypted form mein, Firebase Authentication dwara), aapke post kiye links, likes, supports, follows, reports, aur chat messages.</p>' +
+    '<h3>2. Email ki visibility</h3><p>Handle se login karne ke liye email database ke <b>handles</b> hisse mein save hota hai, jo technically padha ja sakta hai. Agar aap ye nahi chahte to email se login karein aur bataiye, hum ise badal sakte hain.</p>' +
+    '<h3>3. Anonymous data</h3><p>Chat aur feedback mein aapka handle dikhta hai. Profile ke baaki data (follow, support) doosre users ko dikh sakte hain.</p>' +
+    '<h3>4. Ads aur cookies</h3><p>Ad partners cookies ya similar technology use kar sakte hain, taaki ads dikhaye ja sakein.</p>' +
+    '<h3>5. Hosting</h3><p>Data Google Firebase par store hota hai.</p>' +
+    '<h3>6. Aapke adhikar</h3><p>Aap apna data dekh sakte hain, aur account hatane ki request kar sakte hain. Request ke liye support email par likhein.</p>' +
+    '<h3>7. Umar</h3><p>Ye service 18 saal ya usse zyada umar ke logon ke liye hai.</p>' +
+    '<h3>8. Contact</h3><p>[aapka support email yahan likhein]</p>'
+};
+function showLegal(kind){
+  $("legalTitle").textContent = kind === "terms" ? "Terms & Conditions" : "Privacy Policy";
+  $("legalBody").innerHTML = LEGAL[kind] + '<p class="small" style="margin-top:14px">Ye draft hai. Final karne se pehle kisi vakil se review karwayein.</p>';
+  $("legalSheet").classList.remove("hidden");
+}
+document.addEventListener("click", e => {
+  const l = e.target.closest("[data-legal]");
+  if (l){ e.preventDefault(); showLegal(l.dataset.legal); }
+});
+$("linkTerms").addEventListener("click", e => { e.preventDefault(); showLegal("terms"); });
+$("linkPrivacy").addEventListener("click", e => { e.preventDefault(); showLegal("privacy"); });
+db.ref("users").on("value", s => {
+  const n = Object.keys(s.val() || {}).length;
+  document.querySelectorAll(".userCountTxt").forEach(el => el.textContent = n);
+}, () => {});
 
 /* Start */
 applySettings();
