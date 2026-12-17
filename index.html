@@ -114,6 +114,11 @@ textarea{min-height:80px;resize:vertical}
 
 /* Full-screen ad break */
 .ad-full{position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:150;display:flex;align-items:center;justify-content:center;padding:16px}
+.player-wrap{position:relative;min-height:200px;border-radius:12px;overflow:hidden;background:#000}
+.player-wrap .player{border-radius:0;min-height:200px}
+.ad-inline{position:absolute;inset:0;background:#000;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;overflow:hidden}
+.ad-inline .ad-box{margin:0;max-height:100%}
+.ad-inline .btn{position:absolute;right:10px;top:10px;min-width:0;height:30px;font-size:12px}
 .ad-card{text-align:center;width:100%;max-width:340px}
 .ad-card .btn{margin-top:12px;min-width:150px}
 .ad-note{font-size:12px;color:#aaa;margin-top:8px}
@@ -347,7 +352,7 @@ textarea{min-height:80px;resize:vertical}
     <section id="watchPage" class="hidden">
       <div class="watch">
         <div>
-          <div class="player" id="playerBox"></div>
+          <div class="player-wrap" id="playerWrap"><div class="player" id="playerBox"></div><div id="adInline" class="ad-inline hidden"><div class="ad-label">ADVERTISEMENT</div><div class="ad-box" id="adInlineBox"></div><button class="btn" id="adInlineSkip" disabled>Skip in 5</button></div></div>
           <div class="w-title" id="wTitle"></div>
           <div class="w-row">
             <div class="avatar" id="wAvatar"></div>
@@ -746,9 +751,10 @@ window.addEventListener("message", e => {
 });
 function showAdFull(after){
   adOpen = true; adCb = after || null;
-  $("adOverlay").classList.remove("hidden");
-  mountAd($("adOvBox"), 300, 250, AD_300x250);
-  const btn = $("adSkip"); let n = 5;
+  $("adInline").classList.remove("hidden");
+  mountAd($("adInlineBox"), 300, 250, AD_300x250);
+  scaleAd();
+  const btn = $("adInlineSkip"); let n = 5;
   btn.disabled = true; btn.textContent = "Skip in 5";
   clearInterval(adTimerId);
   adTimerId = setInterval(() => {
@@ -759,17 +765,22 @@ function showAdFull(after){
 }
 function hideAdFull(){
   clearInterval(adTimerId);
-  $("adOverlay").classList.add("hidden"); $("adOvBox").innerHTML = "";
+  $("adInline").classList.add("hidden"); $("adInlineBox").innerHTML = "";
   adOpen = false;
   const cb = adCb; adCb = null;
   if (cb) cb();
 }
 function dismissAdFull(){
   clearInterval(adTimerId);
-  $("adOverlay").classList.add("hidden"); $("adOvBox").innerHTML = "";
+  $("adInline").classList.add("hidden"); $("adInlineBox").innerHTML = "";
   adOpen = false; adCb = null;
 }
-$("adSkip").addEventListener("click", hideAdFull);
+$("adInlineSkip").addEventListener("click", hideAdFull);
+function scaleAd(){
+  const wrap = $("playerWrap"), f = $("adInlineBox").querySelector("iframe"); if (!f) return;
+  const s = Math.min(1, (wrap.clientHeight - 40) / 250, wrap.clientWidth / 300);
+  f.style.transform = "scale(" + Math.max(0.3, s) + ")"; f.style.transformOrigin = "center";
+}
 function mountPlayer(box, info, autoplay){
   box.innerHTML = "";
   if (info.error){ box.innerHTML = '<div class="embed-note">'+esc(info.error)+'</div>'; return; }
