@@ -1,1850 +1,717 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>PLAYVERSE — Video Sharing & Promotion Platform</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f0f0f">
+<title>CreatorTube</title>
+<style>
+:root{--bg:#0f0f0f;--bg2:#272727;--hover:#3f3f3f;--text:#f1f1f1;--muted:#aaa;--line:#303030;--accent:#ff0033;--blue:#3ea6ff;--card:#181818}
+:root[data-theme="light"]{--bg:#fff;--bg2:#f2f2f2;--hover:#e5e5e5;--text:#0f0f0f;--muted:#606060;--line:#e0e0e0;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 Roboto,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;overflow-x:hidden}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}a{color:inherit;text-decoration:none}
+.hidden{display:none!important}.small{font-size:12px;color:var(--muted)}.muted{color:var(--muted)}
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            brand: {
-              red: '#FF0033',
-              darkRed: '#CC0029',
-              accent: '#3EA6FF',
-              darkBg: '#0F0F0F',
-              darkSurface: '#181818',
-              darkElevated: '#222222',
-              darkBorder: '#2E2E2E'
-            }
-          },
-          fontFamily: {
-            sans: ['Roboto', 'system-ui', '-apple-system', 'sans-serif']
-          }
-        }
-      }
-    }
-  </script>
+/* Top bar */
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;background:var(--bg);display:flex;align-items:center;gap:8px;padding:0 10px;z-index:50}
+.brand{display:flex;align-items:center;gap:6px;font-weight:700;font-size:18px;letter-spacing:-.4px;white-space:nowrap;flex:none;cursor:pointer}
+.logo{width:30px;height:22px;border-radius:7px;background:var(--accent);display:grid;place-items:center;color:#fff;font-size:11px;flex:none}
+.search{flex:1;min-width:0;display:flex;max-width:620px;margin:0 auto}
+.search input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:40px 0 0 40px;padding:0 14px;height:38px;outline:0}
+.search input:focus{border-color:var(--blue)}
+.search button{width:56px;flex:none;border:1px solid var(--line);border-left:0;border-radius:0 40px 40px 0;background:var(--bg2);font-size:15px}
+.icon-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none}.icon-btn:hover{background:var(--hover)}
+.avatar{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;font-size:14px;flex:none;cursor:pointer;overflow:hidden}
 
-  <!-- Phosphor Icons & Roboto Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
-  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+/* Feed */
+.feed{padding:56px 0 80px;min-height:100vh}
+.chips{position:sticky;top:56px;background:var(--bg);z-index:30;display:flex;gap:10px;padding:10px 14px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{background:var(--bg2);padding:0 12px;height:32px;border-radius:8px;white-space:nowrap;font-weight:500;flex:none}.chip:hover{background:var(--hover)}
+.chip.active{background:var(--text);color:var(--bg)}
+.wrap{padding:0 14px}
+.pinned{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:12px;padding:12px;margin:10px 0 16px}
+.pinned .ptxt{flex:1;min-width:0}.pinned strong{display:block;font-size:14px;margin-bottom:2px}
+.btn{background:var(--text);color:var(--bg);padding:0 14px;height:36px;border-radius:18px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;flex:none}
+.btn.blue{background:var(--blue);color:#0f0f0f}.btn.gray{background:var(--bg2);color:var(--text)}.btn.gray:hover{background:var(--hover)}.btn.red{background:#cc0000;color:#fff}.btn:disabled{opacity:.5}
+.btn.liked{background:var(--blue);color:#0f0f0f}
 
-  <!-- Razorpay Checkout Gateway SDK -->
-  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+/* Composer (profile + share, same screen) */
+.composer{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:18px}
+.composer h3{margin:0 0 6px;font-size:16px}
+.field{display:grid;gap:5px;margin:10px 0}.field label{font-weight:600;font-size:13px}
+.field input,.field textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;outline:0}
+.field input:focus,.field textarea:focus{border-color:var(--blue)}
+textarea{min-height:70px;resize:vertical}
+.check{display:flex;gap:10px;align-items:flex-start;margin:10px 0;font-size:13px}.check input{margin-top:3px;width:18px;height:18px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.notice{padding:10px 12px;border-radius:10px;background:var(--bg2);font-size:12.5px;margin:10px 0}.notice.warn{background:#3b2b19;color:#f7d7a0}
+:root[data-theme="light"] .notice.warn{background:#fff3d6;color:#6b4a00}
+.me-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
 
-  <!-- Official Firebase v10 SDKs (Compat Suite) -->
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+/* Shorts shelf */
+.shelf-title{font-size:16px;font-weight:700;margin:4px 0 10px}
+.shelf{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;margin-bottom:22px}
+.shelf::-webkit-scrollbar{display:none}
+.short-card{flex:none;width:150px;cursor:pointer}
+.short-thumb{position:relative;aspect-ratio:9/16;border-radius:12px;overflow:hidden;background:#222}
+.short-thumb img,.short-thumb .ph{width:100%;height:100%;object-fit:cover;display:block}
+.short-thumb .ph{display:grid;place-items:center;font-size:30px;color:#fff}
+.short-thumb .views{position:absolute;left:8px;bottom:8px;color:#fff;font-size:12px;font-weight:600;text-shadow:0 1px 3px #000}
+.short-card .t{font-weight:600;font-size:13px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 
-  <style>
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
+/* Video grid */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.card{cursor:pointer;min-width:0}
+.thumb{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#222}
+.thumb img,.thumb .ph{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .ph{display:grid;place-items:center;font-size:30px;color:#fff}
+.thumb .plat{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;padding:1px 5px;border-radius:4px}
+.card-info{display:flex;gap:10px;margin-top:10px}
+.card-title{font-weight:600;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card-meta{font-size:12px;color:var(--muted);margin-top:2px}
+.empty{text-align:center;padding:50px 15px;color:var(--muted);grid-column:1/-1}
 
-    html, body {
-      width: 100%;
-      max-width: 100%;
-      height: 100%;
-      overflow-x: hidden;
-      overflow-y: auto;
-      background-color: #0F0F0F;
-      color: #F1F1F1;
-      font-family: 'Roboto', system-ui, sans-serif;
-      touch-action: pan-y;
-      overscroll-behavior-x: none;
-    }
+/* Watch (same screen, replaces the feed) */
+.watchview{padding:56px 0 80px;min-height:100vh}
+.watchview .back{position:fixed;top:10px;left:10px;z-index:60;background:rgba(0,0,0,.6);color:#fff}
+.player{background:#000;overflow:hidden;display:grid;place-items:center;min-height:200px}
+.player iframe{width:100%;aspect-ratio:16/9;border:0;display:block}
+.player blockquote{margin:0!important;min-width:0!important;width:100%!important}
+.player .instagram-media{margin:0 auto!important;max-width:540px!important;min-width:0!important;width:100%!important}
+.embed-note{padding:22px;text-align:center;color:#aaa}
+.w-title{font-size:17px;font-weight:700;margin:12px 0 8px;overflow-wrap:anywhere}
+.w-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.w-row .grow{flex:1;min-width:120px}
+.desc{background:var(--bg2);border-radius:12px;padding:10px 12px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-title{font-size:16px;font-weight:700;margin:18px 0 10px}
+.fb-form{display:flex;gap:10px}.fb-form textarea{flex:1;background:none;border:0;border-bottom:1px solid var(--line);outline:0;resize:none;min-height:36px;padding:6px 0}
+.fb-item{display:flex;gap:10px;margin:12px 0;overflow-wrap:anywhere}
+.up-title{font-weight:700;margin:20px 0 10px}
+.up-item{display:flex;gap:8px;margin-bottom:10px;cursor:pointer}.up-item .thumb{width:150px;flex:none}.up-item .card-title{font-size:13px}
 
-    .header-safe {
-      padding-top: env(safe-area-inset-top, 0px);
-    }
-    .footer-safe {
-      padding-bottom: env(safe-area-inset-bottom, 0px);
-    }
+/* Shorts full-screen viewer */
+.shorts-ov{position:fixed;inset:0;background:#000;z-index:100;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+.short-item{height:100vh;height:100dvh;scroll-snap-align:start;position:relative;display:grid;place-items:center;background:#000}
+.short-embed{width:min(100vw,calc(100dvh * 9 / 16));height:min(100dvh,calc(100vw * 16 / 9));background:#000}
+.short-embed iframe{width:100%;height:100%;border:0;display:block}
+.short-embed .embed-note{color:#fff;padding-top:40%}
+.short-meta{position:absolute;left:14px;bottom:24px;right:80px;color:#fff;text-shadow:0 1px 3px #000}
+.short-meta .t{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+.short-side{position:absolute;right:12px;bottom:40px;display:flex;flex-direction:column;gap:16px;color:#fff;text-align:center;font-size:12px}
+.short-side button{background:rgba(255,255,255,.18);width:46px;height:46px;border-radius:50%;font-size:19px;display:grid;place-items:center;margin:0 auto 4px}
+.short-side button.liked{background:var(--blue);color:#000}
+.short-close{position:fixed;top:12px;left:12px;z-index:101;width:40px;height:40px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:18px;display:grid;place-items:center}
 
-    .app-viewport {
-      width: 100%;
-      max-width: 540px;
-      margin-left: auto;
-      margin-right: auto;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-      background-color: #0F0F0F;
-      overflow-x: hidden;
-    }
-
-    ::-webkit-scrollbar { width: 0px; height: 0px; display: none; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    .video-wrapper {
-      position: relative;
-      width: 100%;
-      padding-bottom: 56.25%;
-      height: 0;
-      overflow: hidden;
-      background-color: #000;
-    }
-    .video-wrapper iframe {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border: 0;
-    }
-
-    .shorts-reel {
-      scroll-snap-type: y mandatory;
-      overflow-y: scroll;
-      height: calc(100vh - 110px);
-      width: 100%;
-    }
-    .short-item {
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-      height: calc(100vh - 110px);
-      width: 100%;
-      position: relative;
-      background: #000;
-    }
-  </style>
+/* Sheets (profile, chat) — same screen, slide-over */
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:18px}
+@media(min-width:760px){.sheet-bg{align-items:center}.sheet{border-radius:16px}}
+.sheet h2{margin:0 0 8px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.stat{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.chat-box{height:50vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
+.message{display:flex;gap:8px;margin:8px 0;overflow-wrap:anywhere}.message .bubble{background:var(--bg2);border-radius:14px;padding:7px 10px;max-width:82%}
+.chat-send{display:flex;gap:8px}.chat-send input{flex:1;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:20px;padding:0 14px;height:40px;outline:0}
+.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.switch{position:relative;width:40px;height:22px;background:#717171;border-radius:11px;flex:none;transition:.2s;cursor:pointer}
+.switch:after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--blue)}.switch.on:after{left:20px}
+</style>
 </head>
+<body>
 
-<body class="selection:bg-brand-red selection:text-white">
+<header class="topbar">
+  <div class="brand" id="brandBtn"><div class="logo">▶</div><span>CreatorTube</span></div>
+  <div class="search"><input id="searchInput" placeholder="Search" autocomplete="off"><button id="searchBtn" aria-label="Search">🔍</button></div>
+  <button class="icon-btn" id="chatBtn" aria-label="Chat" title="Global chat">💬</button>
+  <button class="icon-btn" id="setBtn" aria-label="Settings" title="Settings">⚙</button>
+  <div class="avatar" id="meAvatar" style="background:#6b4bd4" title="My profile">?</div>
+</header>
 
-  <!-- ================= 1. MANDATORY GOOGLE AUTH GATEWAY SCREEN ================= -->
-  <div id="authGateScreen" class="fixed inset-0 z-50 bg-[#0F0F0F] flex flex-col items-center justify-between p-6 overflow-y-auto">
-    <!-- Top Branding -->
-    <div class="w-full flex justify-center pt-8">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-brand-red to-orange-500 flex items-center justify-center text-white shadow-xl shadow-brand-red/40">
-          <i class="ph-fill ph-play text-xl"></i>
-        </div>
-        <span class="font-black text-2xl tracking-tighter uppercase font-mono text-white">
-          PLAY<span class="text-brand-red">VERSE</span>
-        </span>
-      </div>
-    </div>
-
-    <!-- Center Hero Section -->
-    <div class="w-full max-w-sm flex flex-col items-center text-center space-y-4 my-auto py-6">
-      <div class="w-20 h-20 rounded-full bg-brand-darkElevated border border-brand-darkBorder flex items-center justify-center text-brand-red text-4xl shadow-inner">
-        <i class="ph-fill ph-lock-key"></i>
-      </div>
-      <div>
-        <h2 class="text-xl font-black text-white">Sign In Required</h2>
-        <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
-          Sign in with your Google Account to access the PLAYVERSE video feed, YouTube Shorts, channel linking, and promotion center.
-        </p>
-      </div>
-
-      <!-- Real-time Diagnostic Banner -->
-      <div id="apiDiagnosticBox" class="w-full p-2.5 rounded-xl bg-zinc-900 border border-brand-darkBorder text-[11px] text-zinc-400 flex items-center justify-between">
-        <span class="flex items-center gap-1.5 font-mono">
-          <span id="diagnosticDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-          <span id="diagnosticText">Validating Firebase Config...</span>
-        </span>
-        <span class="text-[10px] uppercase font-bold text-zinc-500 font-mono">plve-19ef3</span>
-      </div>
-
-      <!-- Live Error & Actionable Instructions Card -->
-      <div id="authGateError" class="hidden w-full p-4 rounded-2xl bg-red-950/70 border border-brand-red/50 text-[11px] text-red-200 text-left space-y-2.5">
-        <div class="flex items-start gap-2">
-          <i class="ph-bold ph-warning-circle text-base text-brand-red shrink-0 mt-0.5"></i>
-          <div>
-            <p class="font-bold text-red-100" id="authGateErrorTitle">Authentication Error</p>
-            <p id="authGateErrorText" class="text-red-200 leading-snug mt-0.5"></p>
-          </div>
-        </div>
-
-        <div id="actionableAdviceBox" class="p-2.5 rounded-xl bg-black/60 border border-red-500/30 text-[10px] space-y-1 font-sans text-zinc-300">
-          <p class="text-amber-400 font-bold flex items-center gap-1">
-            <i class="ph-bold ph-wrench"></i> Required Console Fix:
-          </p>
-          <p id="actionableAdviceText" class="leading-relaxed"></p>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom Actions: Continue with Google Button -->
-    <div class="w-full max-w-sm space-y-3 pb-6">
-      <button 
-        type="button" 
-        id="btnGoogleSignIn" 
-        onclick="app.handleGoogleLogin()" 
-        class="w-full h-12 bg-white hover:bg-zinc-100 active:scale-[0.98] text-zinc-900 rounded-full font-bold text-sm flex items-center justify-center gap-3 shadow-xl transition-all"
-      >
-        <svg class="w-5 h-5" viewBox="0 0 24 24">
-          <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-          <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-          <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-          <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-        </svg>
-        <span>Continue with Google</span>
-      </button>
-
-      <p class="text-[10px] text-zinc-500 text-center leading-tight">
-        Permanent Project ID: <code class="text-zinc-400">plve-19ef3</code> • 100% Verified Integration
-      </p>
-    </div>
+<!-- FEED: the one main screen -->
+<main id="feedView" class="feed">
+  <div class="chips" id="chips">
+    <button class="chip active" data-filter="all">All</button>
+    <button class="chip" data-filter="shorts">Shorts</button>
+    <button class="chip" data-filter="youtube">YouTube</button>
+    <button class="chip" data-filter="instagram">Instagram</button>
+    <button class="chip" data-filter="vimeo">Vimeo</button>
+    <button class="chip" data-filter="mine">My videos</button>
   </div>
-
-  <!-- ================= 2. APP VIEWPORT ROOT ================= -->
-  <div id="mainAppWrapper" class="hidden app-viewport">
-
-    <!-- FIXED MOBILE APP HEADER -->
-    <header class="sticky top-0 z-40 bg-[#0F0F0F]/95 backdrop-blur-md border-b border-brand-darkBorder h-12 header-safe flex items-center justify-between px-3 w-full max-w-full shrink-0">
-      <!-- Logo Section -->
-      <a href="javascript:void(0)" onclick="app.navigate('home')" class="flex items-center gap-1.5 select-none shrink-0">
-        <div class="w-7 h-7 rounded-lg bg-gradient-to-tr from-brand-red to-orange-500 flex items-center justify-center text-white shadow-md shadow-brand-red/40">
-          <i class="ph-fill ph-play text-sm"></i>
-        </div>
-        <span class="font-black text-lg tracking-tighter uppercase font-mono text-white">
-          PLAY<span class="text-brand-red">VERSE</span>
-        </span>
-      </a>
-
-      <!-- Header Action Icons -->
-      <div class="flex items-center gap-1 shrink-0">
-        <!-- Search Trigger -->
-        <button onclick="app.toggleHeaderSearch()" class="p-2 text-zinc-200 active:scale-95 transition" title="Search">
-          <i class="ph ph-magnifying-glass text-xl"></i>
-        </button>
-
-        <!-- Promote Ad Quick Action -->
-        <button onclick="app.navigate('run-ads')" class="p-2 text-brand-accent active:scale-95 transition" title="Promote Video">
-          <i class="ph ph-megaphone text-xl"></i>
-        </button>
-
-        <!-- Notifications Bell -->
-        <button onclick="app.toggleNotifications()" class="p-2 text-zinc-200 active:scale-95 relative transition" title="Notifications">
-          <i class="ph ph-bell text-xl"></i>
-          <span id="notifBadge" class="hidden absolute top-2 right-2 w-2 h-2 rounded-full bg-brand-red ring-2 ring-[#0F0F0F]"></span>
-        </button>
-
-        <!-- Profile Avatar Trigger -->
-        <button onclick="app.navigate('profile')" class="p-1 active:scale-95 transition">
-          <img id="headerUserAvatar" src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80" class="w-7 h-7 rounded-full object-cover border border-zinc-700">
-        </button>
-      </div>
-    </header>
-
-    <!-- INLINE MOBILE SEARCH BAR OVERLAY -->
-    <div id="headerSearchBar" class="hidden bg-[#181818] border-b border-brand-darkBorder p-2 w-full max-w-full shrink-0 animate-in fade-in duration-100">
-      <form onsubmit="app.handleSearch(event)" class="flex items-center gap-2 w-full">
-        <div class="relative flex-1 flex items-center">
-          <i class="ph ph-magnifying-glass absolute left-3 text-zinc-400 text-sm"></i>
-          <input 
-            type="text" 
-            id="mobileSearchInput" 
-            placeholder="Search Playverse videos..." 
-            class="w-full bg-[#222222] border border-brand-darkBorder rounded-full py-1.5 pl-9 pr-8 text-xs text-white focus:outline-none focus:border-brand-accent"
-          >
-          <button type="button" onclick="document.getElementById('mobileSearchInput').value=''" class="absolute right-2.5 text-zinc-400">
-            <i class="ph ph-x text-xs"></i>
-          </button>
-        </div>
-        <button type="button" onclick="app.toggleHeaderSearch()" class="px-2 text-xs text-zinc-400 font-medium">Cancel</button>
-      </form>
+  <div class="wrap">
+    <div class="pinned" id="pinnedGame">
+      <div style="font-size:24px">🎮</div>
+      <div class="ptxt"><strong>📌 Pinned — Click &amp; Play</strong><span class="small">External game-page play duration cannot be verified reliably by this website.</span></div>
+      <a class="btn" href="https://playgama.ai/play/d2xhfcgdsj4w6o" target="_blank" rel="noopener noreferrer">Play ↗</a>
     </div>
 
-    <!-- NOTIFICATIONS SHEET -->
-    <div id="notificationsSheet" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex justify-center items-end md:items-center p-0 md:p-4">
-      <div class="w-full max-w-md bg-brand-darkSurface border border-brand-darkBorder rounded-t-3xl md:rounded-3xl p-4 max-h-[70vh] flex flex-col space-y-3">
-        <div class="flex items-center justify-between border-b border-brand-darkBorder pb-2">
-          <h3 class="font-bold text-sm text-white">Notifications</h3>
-          <button onclick="app.toggleNotifications()" class="p-1 text-zinc-400"><i class="ph ph-x text-lg"></i></button>
-        </div>
-        <div id="notificationsList" class="flex-1 overflow-y-auto space-y-2 text-xs">
-          <p class="text-zinc-500 text-center py-6">No notifications</p>
-        </div>
+    <!-- Composer: profile first (link + name + bio), then share a video link. Same screen. -->
+    <section class="composer" id="composer">
+      <div id="profileBlock">
+        <h3>Pehle apna profile banayein</h3>
+        <p class="small" style="margin:0">Sirf link, naam aur bio. Photo ya video upload nahi hota. Koi password nahi dalna.</p>
+        <div class="field"><label for="pName">Naam (display name)</label><input id="pName" maxlength="30" placeholder="Aapka naam"></div>
+        <div class="field"><label for="pLink">Aapka profile link</label><input id="pLink" type="url" placeholder="https://www.youtube.com/@aapka-channel ya Instagram profile link"></div>
+        <div class="field"><label for="pBio">Bio (optional)</label><textarea id="pBio" maxlength="160" placeholder="Aap kya banate hain?"></textarea></div>
+        <div class="actions"><button class="btn blue" id="saveProfileBtn">Profile save karein</button><button class="btn gray hidden" id="cancelProfileBtn">Cancel</button></div>
       </div>
+
+      <div id="postBlock" class="hidden">
+        <div class="me-row"><div class="avatar" id="cmpAvatar"></div><div><strong id="cmpName"></strong><div class="small" id="cmpLink"></div></div></div>
+        <div class="field"><label for="videoTitle">Video title</label><input id="videoTitle" maxlength="90" placeholder="Clear title dein"></div>
+        <div class="field"><label for="videoUrl">Public video link</label><input id="videoUrl" type="url" placeholder="YouTube, Instagram ya Vimeo ka link"></div>
+        <label class="check"><input type="checkbox" id="isShort"><span><strong>Ye Short hai (2 minute se chhota)</strong><br><span class="small">Tick karein to Shorts mein full-screen swipe feed mein dikhega. Duration automatically verify nahi hota.</span></span></label>
+        <div class="field"><label for="videoDescription">Feedback chahiye? (optional)</label><textarea id="videoDescription" maxlength="500" placeholder="Jaise: opening clear hai?"></textarea></div>
+        <div id="previewArea" class="notice">Link paste karke preview check karein.</div>
+        <div class="actions"><button class="btn gray" id="previewBtn">Preview check</button><button class="btn blue" id="publishBtn">Video post karein</button><button class="btn gray" id="editProfileBtn">Profile edit</button></div>
+        <div class="notice warn">Instagram aur kuch platforms embed block kar sakte hain. Tab viewers original post khol sakte hain.</div>
+      </div>
+    </section>
+
+    <div id="shortsShelfWrap">
+      <div class="shelf-title">▶ Shorts</div>
+      <div class="shelf" id="shortsShelf"></div>
     </div>
-
-    <!-- ================= DYNAMIC ROUTE CONTAINER ================= -->
-    <main id="appContainer" class="flex-1 w-full max-w-full overflow-y-auto overflow-x-hidden pb-16 min-h-0">
-      <!-- Pages Injected Here Dynamically -->
-    </main>
-
-    <!-- ================= FIXED YOUTUBE-STYLE BOTTOM NAVIGATION ================= -->
-    <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#0F0F0F]/95 backdrop-blur-md border-t border-brand-darkBorder h-13 footer-safe flex items-center justify-around px-1 max-w-[540px] mx-auto w-full select-none">
-      <!-- 1. Home -->
-      <button onclick="app.navigate('home')" data-bottom="home" class="bottom-nav-btn flex-1 py-1.5 flex flex-col items-center gap-0.5 text-white">
-        <i class="ph-fill ph-house text-xl"></i>
-        <span class="text-[10px] font-medium tracking-tight">Home</span>
-      </button>
-
-      <!-- 2. Shorts -->
-      <button onclick="app.navigate('shorts')" data-bottom="shorts" class="bottom-nav-btn flex-1 py-1.5 flex flex-col items-center gap-0.5 text-zinc-400">
-        <i class="ph ph-lightning text-xl"></i>
-        <span class="text-[10px] font-medium tracking-tight">Shorts</span>
-      </button>
-
-      <!-- 3. Create Button (+) -->
-      <div class="flex-1 flex justify-center">
-        <button onclick="app.openPublishModal()" class="w-10 h-10 rounded-full border border-zinc-600 bg-brand-darkElevated active:scale-95 text-white flex items-center justify-center shadow-md">
-          <i class="ph-bold ph-plus text-xl"></i>
-        </button>
-      </div>
-
-      <!-- 4. Videos / Longs -->
-      <button onclick="app.navigate('longs')" data-bottom="longs" class="bottom-nav-btn flex-1 py-1.5 flex flex-col items-center gap-0.5 text-zinc-400">
-        <i class="ph ph-film-strip text-xl"></i>
-        <span class="text-[10px] font-medium tracking-tight">Videos</span>
-      </button>
-
-      <!-- 5. Profile / You -->
-      <button onclick="app.navigate('profile')" data-bottom="profile" class="bottom-nav-btn flex-1 py-1.5 flex flex-col items-center gap-0.5 text-zinc-400">
-        <i class="ph ph-user-circle text-xl"></i>
-        <span class="text-[10px] font-medium tracking-tight">You</span>
-      </button>
-    </nav>
+    <div id="postList" class="grid"><div class="empty">Loading…</div></div>
   </div>
+</main>
 
-  <!-- ================= WATCH MODAL (OFFICIAL YOUTUBE EMBED) ================= -->
-  <div id="watchModal" class="hidden fixed inset-0 z-50 bg-[#0F0F0F] flex flex-col overflow-y-auto overflow-x-hidden">
-    <div class="sticky top-0 z-20 bg-black/80 backdrop-blur flex items-center justify-between px-3 py-2 w-full">
-      <button onclick="app.closeWatchModal()" class="p-1.5 text-white active:scale-95">
-        <i class="ph-bold ph-caret-down text-2xl"></i>
-      </button>
-      <span class="text-xs font-mono text-zinc-400 uppercase tracking-widest">Now Streaming</span>
-      <div class="w-7"></div>
+<!-- WATCH: same screen, replaces the feed -->
+<section id="watchView" class="watchview hidden">
+  <button class="icon-btn back" id="backBtn" aria-label="Back">←</button>
+  <div class="wrap">
+    <div class="player" id="playerBox"></div>
+    <div class="w-title" id="wTitle"></div>
+    <div class="w-row">
+      <div class="avatar" id="wAvatar"></div>
+      <div class="grow"><div style="font-weight:600" id="wCreator"></div><div class="small" id="wMeta"></div></div>
+      <button class="btn gray" id="wLike">👍 <span id="wLikeCount">0</span></button>
+      <a class="btn gray" id="wOpen" target="_blank" rel="noopener noreferrer">Original ↗</a>
+      <button class="btn red hidden" id="wDelete">Delete</button>
     </div>
-
-    <div class="w-full bg-black shrink-0">
-      <div id="playerFrameWrapper" class="video-wrapper w-full max-w-full"></div>
-    </div>
-
-    <div class="p-3 space-y-3 w-full max-w-full overflow-hidden">
-      <h2 id="watchVideoTitle" class="text-sm font-bold text-white line-clamp-2">Loading...</h2>
-      
-      <div class="flex items-center justify-between border-b border-brand-darkBorder pb-3">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <img id="watchChannelAvatar" src="" class="w-8 h-8 rounded-full object-cover bg-zinc-800 shrink-0">
-          <div class="min-w-0 flex-1 truncate">
-            <p id="watchChannelName" class="font-bold text-xs text-white truncate">Channel</p>
-            <span class="text-[10px] text-brand-accent">Playverse Creator</span>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="app.likeCurrentVideo()" class="px-3 py-1.5 rounded-full bg-brand-darkElevated text-xs font-medium flex items-center gap-1 text-white active:scale-95">
-            <i class="ph ph-thumbs-up text-sm"></i>
-            <span id="watchLikeCount">0</span>
-          </button>
-          <button onclick="app.shareCurrentVideo()" class="p-1.5 rounded-full bg-brand-darkElevated text-white active:scale-95">
-            <i class="ph ph-share-network text-sm"></i>
-          </button>
-          <a id="watchYouTubeExternal" href="#" target="_blank" rel="noopener noreferrer" class="p-1.5 rounded-full bg-brand-red text-white active:scale-95">
-            <i class="ph ph-youtube-logo text-sm"></i>
-          </a>
-        </div>
-      </div>
-
-      <div class="p-2.5 rounded-xl bg-brand-darkElevated/70 text-xs text-zinc-300 space-y-1">
-        <p id="watchVideoDesc" class="leading-relaxed line-clamp-3 text-[11px]">Description...</p>
-      </div>
-
-      <!-- Sponsored Ad Slot -->
-      <div id="watchAdSlot" class="hidden border border-brand-accent/40 rounded-2xl p-2.5 bg-brand-accent/5 w-full">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-brand-accent text-zinc-950">Promoted Ad</span>
-          <span class="text-[10px] text-zinc-400">Sponsored</span>
-        </div>
-        <div class="cursor-pointer" onclick="app.triggerAdClick()">
-          <img id="watchAdBanner" src="" class="w-full aspect-video object-cover rounded-xl mb-1.5">
-          <h4 id="watchAdTitle" class="font-bold text-xs truncate text-white">Title</h4>
-          <p id="watchAdDesc" class="text-[11px] text-zinc-400 line-clamp-2 mt-0.5">Description</p>
-          <div class="mt-2 text-right">
-            <span class="text-xs font-bold text-brand-accent">Visit Partner &rarr;</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Comments Stream -->
-      <div class="space-y-3 pt-2">
-        <h4 class="font-bold text-xs text-zinc-200">Comments</h4>
-        <div class="flex gap-2">
-          <input type="text" id="watchCommentInput" placeholder="Add a public comment..." class="flex-1 bg-brand-darkElevated border border-brand-darkBorder rounded-full px-3 py-1.5 text-xs text-white focus:outline-none">
-          <button onclick="app.postComment()" class="px-3 py-1.5 rounded-full bg-brand-accent text-zinc-950 font-bold text-xs">Post</button>
-        </div>
-        <div id="watchCommentsList" class="space-y-2 pt-1"></div>
-      </div>
-
-      <!-- Up Next Recommendations -->
-      <div class="pt-4 space-y-2">
-        <h4 class="font-bold text-xs text-zinc-400 uppercase tracking-wider">Up Next</h4>
-        <div id="watchNextFeed" class="space-y-3"></div>
-      </div>
-    </div>
+    <div class="desc" id="wDesc"></div>
+    <div class="fb-title">Feedback</div>
+    <div class="fb-form"><div class="avatar" id="fbAvatar"></div><div style="flex:1;display:grid;gap:8px"><textarea id="fbText" maxlength="500" placeholder="Respectful feedback likhein…"></textarea><div style="text-align:right"><button class="btn blue" id="fbSend">Feedback bhejein</button></div></div></div>
+    <div class="small" id="fbStatus"></div>
+    <div id="fbList"></div>
+    <div class="up-title">Aur videos</div>
+    <div id="upNext"></div>
   </div>
+</section>
 
-  <!-- ================= CREATE / PUBLISH VIDEO MODAL ================= -->
-  <div id="publishModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-brand-darkSurface rounded-t-3xl sm:rounded-3xl w-full max-w-md border border-brand-darkBorder p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-brand-darkBorder pb-3">
-        <h3 class="font-bold text-sm flex items-center gap-2 text-white">
-          <i class="ph-bold ph-plus-circle text-brand-red text-lg"></i>
-          Share Video on PLAYVERSE
-        </h3>
-        <button onclick="app.closeModal('publishModal')" class="p-1 text-zinc-400"><i class="ph ph-x text-lg"></i></button>
-      </div>
+<!-- Shorts full-screen viewer -->
+<div id="shortsOverlay" class="shorts-ov hidden"></div>
+<button id="shortsClose" class="short-close hidden" aria-label="Close">✕</button>
 
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="typeSelectorShort" onclick="app.setPublishType('short')" class="p-2.5 rounded-xl border border-brand-red bg-brand-red/10 text-brand-red font-bold text-xs flex items-center justify-center gap-1.5">
-          <i class="ph-bold ph-lightning"></i> YouTube Short
-        </button>
-        <button type="button" id="typeSelectorLong" onclick="app.setPublishType('long')" class="p-2.5 rounded-xl border border-brand-darkBorder text-zinc-400 font-bold text-xs flex items-center justify-center gap-1.5">
-          <i class="ph-bold ph-film-strip"></i> Long Video
-        </button>
-      </div>
-
-      <div>
-        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">YouTube Video / Shorts Link</label>
-        <div class="flex gap-2">
-          <input 
-            type="url" 
-            id="publishUrlInput" 
-            placeholder="https://youtube.com/watch?v=... or /shorts/..."
-            class="flex-1 bg-brand-darkElevated border border-brand-darkBorder rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-red"
-          >
-          <button onclick="app.inspectYouTubeVideo()" id="btnInspectVideo" class="px-4 py-2 bg-white text-zinc-950 font-bold text-xs rounded-xl">Fetch</button>
-        </div>
-        <p id="publishErrorMsg" class="text-[11px] text-brand-red mt-1 hidden"></p>
-      </div>
-
-      <div id="publishPreviewSection" class="hidden border border-brand-darkBorder rounded-xl p-3 bg-brand-darkElevated/50 space-y-3">
-        <div class="flex gap-3">
-          <img id="publishPreviewThumb" src="" class="w-24 aspect-video object-cover rounded-lg bg-zinc-800">
-          <div class="min-w-0 flex-1 truncate">
-            <span id="publishPreviewBadge" class="inline-block text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-brand-red text-white mb-1">Short</span>
-            <h4 id="publishPreviewTitle" class="font-bold text-xs truncate text-white">Title</h4>
-            <p id="publishPreviewChannel" class="text-[10px] text-zinc-400 truncate">Channel</p>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-[10px] font-semibold text-zinc-400 mb-1">Category</label>
-          <select id="publishCategorySelect" class="w-full bg-brand-darkSurface border border-brand-darkBorder rounded-xl px-2.5 py-2 text-xs text-white">
-            <option value="Entertainment">Entertainment</option>
-            <option value="Gaming">Gaming</option>
-            <option value="Technology">Technology</option>
-            <option value="Education">Education</option>
-            <option value="Music">Music</option>
-            <option value="News & Politics">News & Politics</option>
-          </select>
-        </div>
-
-        <button onclick="app.submitPublishVideo()" id="btnConfirmPublish" class="w-full py-2.5 rounded-xl bg-brand-red text-white font-bold text-xs shadow-lg shadow-brand-red/30">
-          Publish to PLAYVERSE Feed
-        </button>
-      </div>
-    </div>
+<!-- Profile sheet -->
+<div id="profileSheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <h2>My profile <button class="icon-btn" data-close>✕</button></h2>
+    <div class="me-row"><div class="avatar" id="sheetAvatar" style="width:64px;height:64px;font-size:26px"></div><div><strong id="sheetName">—</strong><div class="small" id="sheetLink"></div><div class="small" id="sheetBio"></div></div></div>
+    <div class="stat"><span>Profile ID</span><strong id="sheetId">—</strong></div>
+    <div class="stat"><span>Mere shared videos</span><strong id="sheetCount">0</strong></div>
+    <div class="notice warn">Profile is browser ke anonymous account se linked hai. Browser data clear karne par ye wapas nahi aayega.</div>
+    <h2 style="margin-top:14px">Settings</h2>
+    <div class="setting"><div><strong>Dark theme</strong><div class="small">Off par light theme</div></div><div class="switch" id="setDark" role="switch"></div></div>
+    <div class="setting" style="border:0"><div><strong>Compact grid</strong><div class="small">Chhote thumbnails</div></div><div class="switch" id="setCompact" role="switch"></div></div>
+    <div class="setting" style="border:0"><div><strong>Pinned game dikhayein</strong></div><div class="switch" id="setPinned" role="switch"></div></div>
   </div>
+</div>
 
-  <!-- ================= CHANNEL LINK MODAL ================= -->
-  <div id="channelClaimModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-brand-darkSurface rounded-t-3xl sm:rounded-3xl w-full max-w-md border border-brand-darkBorder p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-brand-darkBorder pb-3">
-        <h3 class="font-bold text-sm flex items-center gap-2 text-white">
-          <i class="ph-bold ph-link text-brand-accent text-lg"></i>
-          Link YouTube Channel
-        </h3>
-        <button onclick="app.closeModal('channelClaimModal')" class="p-1 text-zinc-400"><i class="ph ph-x text-lg"></i></button>
-      </div>
-
-      <p class="text-xs text-zinc-400 leading-relaxed">
-        Verify channel ownership via Google YouTube API. Channels are permanently anchored to prevent duplicate claims.
-      </p>
-
-      <div>
-        <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Channel URL or @handle</label>
-        <div class="flex gap-2">
-          <input 
-            type="text" 
-            id="channelClaimInput" 
-            placeholder="https://youtube.com/@handle or UC..." 
-            class="flex-1 bg-brand-darkElevated border border-brand-darkBorder rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent"
-          >
-          <button onclick="app.verifyAndFetchChannel()" id="btnFetchChannel" class="px-4 py-2 bg-brand-accent text-zinc-950 font-bold text-xs rounded-xl">Verify</button>
-        </div>
-        <p id="channelClaimError" class="text-[11px] text-brand-red mt-1 hidden"></p>
-      </div>
-
-      <div id="channelClaimPreview" class="hidden border border-brand-accent/40 rounded-2xl p-3 bg-brand-accent/5 space-y-3">
-        <div class="flex items-center gap-3">
-          <img id="claimAvatar" src="" class="w-12 h-12 rounded-full object-cover border-2 border-brand-accent">
-          <div class="min-w-0 flex-1 truncate">
-            <h4 id="claimTitle" class="font-bold text-sm truncate text-white">Title</h4>
-            <p id="claimHandle" class="text-[10px] text-zinc-400 truncate">@handle</p>
-            <p id="claimSubCount" class="text-[10px] text-brand-accent mt-0.5">0 Subscribers</p>
-          </div>
-        </div>
-        <button onclick="app.commitChannelLink()" id="btnConfirmClaim" class="w-full py-2.5 rounded-xl bg-brand-accent text-zinc-950 font-bold text-xs">
-          Confirm & Anchor Channel
-        </button>
-      </div>
-    </div>
+<!-- Chat sheet -->
+<div id="chatSheet" class="sheet-bg hidden">
+  <div class="sheet">
+    <h2>Global Chat <button class="icon-btn" data-close>✕</button></h2>
+    <p class="small" style="margin:0">Respectful rahein. Links aur spam allowed nahi.</p>
+    <div id="chatMessages" class="chat-box"></div>
+    <div class="chat-send"><input id="chatInput" maxlength="500" placeholder="Message likhein…"><button class="btn blue" id="sendChatBtn">Send</button></div>
   </div>
+</div>
 
-  <!-- ================= APPLICATION LOGIC ENGINE ================= -->
-  <script>
-    /**
-     * PLAYVERSE Platform Engine
-     * Strictly bound to Permanent Firebase Project: plve-19ef3
-     */
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+"use strict";
+const firebaseConfig = {
+  apiKey: "AIzaSyB2nakY-UkqjyWuXkPTE9-WeTRqgHVEBFI",
+  authDomain: "ytapp-c1b79.firebaseapp.com",
+  databaseURL: "https://ytapp-c1b79-default-rtdb.firebaseio.com",
+  projectId: "ytapp-c1b79",
+  storageBucket: "ytapp-c1b79.firebasestorage.app",
+  messagingSenderId: "193984590932",
+  appId: "1:193984590932:web:218ec458861dd76a8ae9c1"
+};
 
-    // 1. PERMANENT FIREBASE CONFIGURATION
-    const PERMANENT_FIREBASE_CONFIG = Object.freeze({
-      apiKey: "AIzaSyAF3BPZd4KVfkaPLveQe8PTGSlzs0rngUE",
-      authDomain: "plve-19ef3.firebaseapp.com",
-      databaseURL: "https://plve-19ef3-default-rtdb.firebaseio.com",
-      projectId: "plve-19ef3",
-      storageBucket: "plve-19ef3.firebasestorage.app",
-      messagingSenderId: "972787857421",
-      appId: "1:972787857421:web:c3c4b1e9a65eb745173d44"
-    });
+let auth, db, currentUser = null, profile = null, postsCache = {}, likedSet = new Set(), filter = "all", query = "";
+let currentWatch = null, fbRef = null, shortsObserver = null, previewInfo = null, editingProfile = false;
+const $ = id => document.getElementById(id);
+const safeText = v => String(v || "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shortId = uid => uid ? uid.slice(0,7) + "…" : "—";
+const COLORS = ["#6b4bd4","#d44b8a","#1e88e5","#00897b","#f57c00","#7cb342","#e53935","#5e35b1"];
+const colorFor = s => { let h = 0; for (const c of String(s||"")) h = (h*31 + c.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
+function paintAvatar(el, seed, letter){ el.style.background = colorFor(seed); el.textContent = (letter || String(seed||"?")).charAt(0).toUpperCase(); }
+function timeAgo(ts){
+  const s = Math.max(1, Math.floor((Date.now() - (ts||Date.now())) / 1000));
+  const u = [[31536000,"year"],[2592000,"month"],[604800,"week"],[86400,"day"],[3600,"hour"],[60,"minute"]];
+  for (const [n,l] of u) if (s >= n){ const v = Math.floor(s/n); return v + " " + l + (v>1?"s":"") + " ago"; }
+  return "Just now";
+}
+function fmtCount(n, word){
+  n = Number(n||0);
+  let s = n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,"")+"M" : n >= 1e3 ? (n/1e3).toFixed(1).replace(/\.0$/,"")+"K" : String(n);
+  return s + " " + word + (n===1 ? "" : "s");
+}
+function normalizeUrl(raw){ try{ const u = new URL(String(raw||"").trim()); return (u.protocol==="https:"||u.protocol==="http:") ? u : null; }catch(e){ return null; } }
 
-    // 2. ISOLATED SINGLETON INITIALIZATION
-    // Ensures zero residual reference to previous projects
-    let fbApp;
-    try {
-      const existingApps = firebase.apps;
-      if (existingApps.length > 0) {
-        fbApp = firebase.app();
-        // If an old project was cached in runtime memory, delete and reinitialize
-        if (fbApp.options.projectId !== PERMANENT_FIREBASE_CONFIG.projectId) {
-          existingApps.forEach(a => a.delete().catch(() => {}));
-          fbApp = firebase.initializeApp(PERMANENT_FIREBASE_CONFIG);
-        }
-      } else {
-        fbApp = firebase.initializeApp(PERMANENT_FIREBASE_CONFIG);
-      }
-    } catch(initErr) {
-      console.warn("Firebase Init recovery:", initErr);
-      fbApp = firebase.initializeApp(PERMANENT_FIREBASE_CONFIG);
+/* ---------- Settings ---------- */
+const defaults = {dark:true, compact:false, pinned:true};
+let settings = {...defaults};
+try { settings = {...defaults, ...JSON.parse(localStorage.getItem("ct_settings")||"{}")}; } catch(e){}
+function saveSettings(){ try{ localStorage.setItem("ct_settings", JSON.stringify(settings)); }catch(e){} }
+function applySettings(){
+  document.documentElement.setAttribute("data-theme", settings.dark ? "dark" : "light");
+  document.body.classList.toggle("compact", settings.compact);
+  $("pinnedGame").classList.toggle("hidden", !settings.pinned);
+  $("setDark").classList.toggle("on", settings.dark);
+  $("setCompact").classList.toggle("on", settings.compact);
+  $("setPinned").classList.toggle("on", settings.pinned);
+}
+$("setDark").addEventListener("click", () => { settings.dark = !settings.dark; saveSettings(); applySettings(); });
+$("setCompact").addEventListener("click", () => { settings.compact = !settings.compact; saveSettings(); applySettings(); renderFeed(); });
+$("setPinned").addEventListener("click", () => { settings.pinned = !settings.pinned; saveSettings(); applySettings(); });
+
+/* ---------- Sheets ---------- */
+function openSheet(id){ $(id).classList.remove("hidden"); }
+function closeSheets(){ document.querySelectorAll(".sheet-bg").forEach(s => s.classList.add("hidden")); }
+document.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeSheets));
+document.querySelectorAll(".sheet-bg").forEach(s => s.addEventListener("click", e => { if (e.target === s) closeSheets(); }));
+$("setBtn").addEventListener("click", () => { updateProfileSheet(); openSheet("profileSheet"); });
+$("meAvatar").addEventListener("click", () => { updateProfileSheet(); openSheet("profileSheet"); });
+$("chatBtn").addEventListener("click", () => { openSheet("chatSheet"); });
+
+/* ---------- Feed / watch switching (single screen) ---------- */
+function showFeed(){
+  closeShorts();
+  $("watchView").classList.add("hidden");
+  $("feedView").classList.remove("hidden");
+  $("playerBox").innerHTML = "";
+  if (fbRef){ fbRef.off(); fbRef = null; }
+  currentWatch = null;
+  window.scrollTo(0,0);
+}
+$("brandBtn").addEventListener("click", () => { query=""; $("searchInput").value=""; setFilter("all"); showFeed(); renderFeed(); });
+$("backBtn").addEventListener("click", () => showFeed());
+function setFilter(f){ filter = f; document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("active", c.dataset.filter === f)); }
+document.querySelectorAll("#chips .chip").forEach(b => b.addEventListener("click", () => { setFilter(b.dataset.filter); showFeed(); renderFeed(); }));
+function doSearch(){ query = $("searchInput").value.trim().toLowerCase(); showFeed(); renderFeed(); }
+$("searchBtn").addEventListener("click", doSearch);
+$("searchInput").addEventListener("keydown", e => { if (e.key === "Enter") doSearch(); });
+$("searchInput").addEventListener("input", () => { if (!$("searchInput").value && query){ query=""; renderFeed(); } });
+
+/* ---------- Link parsing / embeds ---------- */
+function getEmbedInfo(raw){
+  const u = normalizeUrl(raw);
+  if (!u) return {error:"Valid http ya https link dein."};
+  const host = u.hostname.toLowerCase().replace(/^www\./,"");
+  if (["youtube.com","m.youtube.com","youtu.be","youtube-nocookie.com"].includes(host)){
+    let id = "", isShortUrl = false;
+    if (host === "youtu.be") id = u.pathname.split("/").filter(Boolean)[0] || "";
+    else if (u.pathname === "/watch") id = u.searchParams.get("v") || "";
+    else { const parts = u.pathname.split("/").filter(Boolean); const ix = parts.findIndex(x => ["shorts","embed","live"].includes(x)); if (ix >= 0){ id = parts[ix+1] || ""; isShortUrl = parts[ix] === "shorts"; } }
+    if (!/^[A-Za-z0-9_-]{6,20}$/.test(id)) return {error:"Ye YouTube link mein video ID nahi mili."};
+    return {type:"youtube", id, isShortUrl, url:"https://www.youtube.com/watch?v="+id};
+  }
+  if (host === "instagram.com" || host === "m.instagram.com"){
+    const m = u.pathname.match(/^\/(reel|p|tv)\/([A-Za-z0-9_-]+)/);
+    if (!m) return {error:"Public Instagram Reel ya post ka link dein."};
+    return {type:"instagram", url:"https://www.instagram.com/"+m[1]+"/"+m[2]+"/"};
+  }
+  if (host === "vimeo.com"){
+    const id = u.pathname.split("/").filter(Boolean).pop();
+    if (!/^\d+$/.test(id||"")) return {error:"Ye Vimeo link mein video ID nahi mili."};
+    return {type:"vimeo", id, url:"https://vimeo.com/"+id};
+  }
+  return {type:"external", url:u.href};
+}
+function embedSrc(info, autoplay){
+  if (info.type === "youtube") return "https://www.youtube-nocookie.com/embed/"+encodeURIComponent(info.id)+"?rel=0"+(autoplay?"&autoplay=1":"");
+  if (info.type === "vimeo")   return "https://player.vimeo.com/video/"+encodeURIComponent(info.id)+(autoplay?"?autoplay=1":"");
+  return null;
+}
+function renderEmbed(info, target, autoplay){
+  target.innerHTML = "";
+  if (info.error){ target.innerHTML = '<div class="embed-note">'+safeText(info.error)+'</div>'; return; }
+  const src = embedSrc(info, autoplay);
+  if (src){
+    const f = document.createElement("iframe"); f.src = src; f.title = "Video player";
+    f.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
+    f.allowFullscreen = true; f.referrerPolicy = "strict-origin-when-cross-origin"; target.appendChild(f); return;
+  }
+  if (info.type === "instagram"){
+    const q = document.createElement("blockquote"); q.className = "instagram-media";
+    q.setAttribute("data-instgrm-permalink", info.url); q.setAttribute("data-instgrm-version","14");
+    q.style.cssText = "background:#fff;border:0;border-radius:4px;margin:0 auto;max-width:540px;min-width:0;padding:0;width:100%";
+    target.appendChild(q); loadInstagramEmbed(); return;
+  }
+  target.innerHTML = '<div class="embed-note">Is platform ka player yahan nahi chal sakta.<br><a style="color:#3ea6ff" href="'+safeText(info.url)+'" target="_blank" rel="noopener noreferrer">Original video kholein ↗</a></div>';
+}
+let igLoading = false;
+function loadInstagramEmbed(){
+  if (window.instgrm && window.instgrm.Embeds){ window.instgrm.Embeds.process(); return; }
+  if (igLoading) return; igLoading = true;
+  const s = document.createElement("script"); s.async = true; s.src = "https://www.instagram.com/embed.js";
+  s.onload = () => { igLoading = false; if (window.instgrm && window.instgrm.Embeds) window.instgrm.Embeds.process(); };
+  s.onerror = () => { igLoading = false; };
+  document.body.appendChild(s);
+}
+
+/* ---------- Profile (link + name + bio, no uploads, no password) ---------- */
+function setProfileMode(editing){
+  editingProfile = editing;
+  $("profileBlock").classList.toggle("hidden", !editing && !!profile);
+  $("postBlock").classList.toggle("hidden", !profile || editing);
+  $("cancelProfileBtn").classList.toggle("hidden", !profile);
+  if (profile && editing){ $("pName").value = profile.name||""; $("pLink").value = profile.link||""; $("pBio").value = profile.bio||""; }
+  if (profile && !editing) renderComposerIdentity();
+}
+function renderComposerIdentity(){
+  paintAvatar($("cmpAvatar"), currentUser?.uid, profile.name);
+  $("cmpName").textContent = profile.name;
+  $("cmpLink").textContent = profile.link;
+  paintAvatar($("meAvatar"), currentUser?.uid, profile.name);
+}
+$("editProfileBtn").addEventListener("click", () => setProfileMode(true));
+$("cancelProfileBtn").addEventListener("click", () => setProfileMode(false));
+$("saveProfileBtn").addEventListener("click", async () => {
+  if (!currentUser) return alert("Connecting… thodi der baad try karein.");
+  const name = $("pName").value.trim(), link = $("pLink").value.trim(), bio = $("pBio").value.trim();
+  if (!name) return alert("Naam dalein.");
+  const u = normalizeUrl(link); if (!u) return alert("Apne profile ka valid https link dalein.");
+  const data = {name, link: u.href, bio, updatedAt: firebase.database.ServerValue.TIMESTAMP};
+  try{
+    await db.ref("creatorProfiles/"+currentUser.uid).update(data);
+    profile = {...(profile||{}), ...data};
+    setProfileMode(false); updateProfileSheet();
+  }catch(e){ alert("Profile save nahi hua: "+e.message); }
+});
+function updateProfileSheet(){
+  if (!currentUser) return;
+  paintAvatar($("sheetAvatar"), currentUser.uid, profile?.name);
+  $("sheetName").textContent = profile?.name || "Profile nahi bana";
+  $("sheetLink").textContent = profile?.link || "";
+  $("sheetBio").textContent = profile?.bio || "";
+  $("sheetId").textContent = shortId(currentUser.uid);
+  $("sheetCount").textContent = Object.values(postsCache).filter(p => p.uid === currentUser.uid).length;
+}
+
+/* ---------- Likes & views ---------- */
+async function isLiked(key){
+  if (!currentUser) return false;
+  return likedSet.has(key);
+}
+async function toggleLike(key){
+  if (!currentUser) return alert("Connecting… thodi der baad try karein.");
+  const ref = db.ref("creatorLikes/"+key+"/"+currentUser.uid);
+  try{
+    if (likedSet.has(key)){
+      await ref.remove(); likedSet.delete(key);
+      await db.ref("creatorPosts/"+key+"/likes").transaction(v => Math.max(0,(v||0)-1));
+    } else {
+      await ref.set(true); likedSet.add(key);
+      await db.ref("creatorPosts/"+key+"/likes").transaction(v => (v||0)+1);
     }
-
-    const auth = firebase.auth(fbApp);
-    const db = firebase.firestore(fbApp);
-    const storage = firebase.storage(fbApp);
-    const rtdb = firebase.database(fbApp);
-
-    // Persistence to keep user logged in across page reloads
-    auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(e => console.warn("Persistence note:", e));
-
-    const state = {
-      currentUser: null,
-      userProfile: null,
-      isAdmin: false,
-      currentPage: 'home',
-      activeFilter: 'all',
-      activeVideoId: null,
-      activeDocId: null,
-      activeAdCampaign: null,
-      ads: [],
-      notifications: []
-    };
-
-    const YT_REGEX = {
-      video: /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/,
-      short: /youtube\.com\/shorts\/([\w-]{11})/
-    };
-
-    const app = {
-      init: function() {
-        this.runPreFlightApiAudit();
-        this.setupAuthGate();
-        this.setupRouting();
-        this.fetchActiveAds();
-      },
-
-      // ================= REAL-TIME PRE-FLIGHT API AUDIT =================
-      // Proactively tests if Google Cloud Identity Toolkit accepts the API Key
-      runPreFlightApiAudit: async function() {
-        const dot = document.getElementById('diagnosticDot');
-        const text = document.getElementById('diagnosticText');
-        const key = PERMANENT_FIREBASE_CONFIG.apiKey;
-
-        try {
-          // Probe Google Identity Toolkit endpoint directly
-          const probeUrl = `https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${encodeURIComponent(key)}`;
-          const res = await fetch(probeUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ continueUri: window.location.href })
-          });
-
-          const data = await res.json();
-          if (res.ok) {
-            dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-            text.innerText = "Firebase Project Verified (Active)";
-          } else {
-            const errCode = data.error ? data.error.message : "UNKNOWN_RESPONSE";
-            dot.className = "w-2 h-2 rounded-full bg-rose-500";
-            text.innerText = "Config Notice: " + errCode;
-            
-            // Analyze Google Cloud root causes
-            if (errCode.includes("API_KEY_INVALID") || errCode.includes("API key not valid")) {
-              this.showDiagnosticAdvice(
-                "API Key Invalid or Identity Toolkit Disabled",
-                "Google Cloud Console में प्रोजेक्ट 'plve-19ef3' के अंदर 'Identity Toolkit API' Enable नहीं है, अथवा इस API Key पर कोई गलत API/Referrer restriction लगी हुई है।",
-                "1. Google Cloud Console > APIs & Services > Library > 'Identity Toolkit API' को ENABLE करें।\n2. Credentials > API Key Settings में 'API restrictions' को अस्थायी तौर पर 'Don't restrict key' पर रखें।"
-              );
-            } else if (errCode.includes("IP_REFERRER_BLOCKED") || errCode.includes("Requests from this android/ios/web client are blocked")) {
-              this.showDiagnosticAdvice(
-                "HTTP Referrer Blocked",
-                "API Key केवल विशिष्ट Domains के लिए restricted है और वर्तमान URL (" + window.location.hostname + ") उसमें शामिल नहीं है।",
-                "Google Cloud Console > Credentials > API Key Restrictions में '" + window.location.hostname + "/*' को Authorized Referrers में जोड़ें।"
-              );
-            }
-          }
-        } catch(netErr) {
-          dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-          text.innerText = "Connected: plve-19ef3";
-        }
-      },
-
-      showDiagnosticAdvice: function(title, explanation, actionableSteps) {
-        const errBox = document.getElementById('authGateError');
-        const errTitle = document.getElementById('authGateErrorTitle');
-        const errText = document.getElementById('authGateErrorText');
-        const adviceBox = document.getElementById('actionableAdviceBox');
-        const adviceText = document.getElementById('actionableAdviceText');
-
-        errBox.classList.remove('hidden');
-        errTitle.innerText = title;
-        errText.innerText = explanation;
-        adviceText.innerHTML = actionableSteps.replace(/\n/g, "<br>");
-      },
-
-      // ================= AUTH GATEWAY & SESSION MANAGER =================
-      setupAuthGate: function() {
-        // Handle redirect result if signInWithRedirect was used
-        auth.getRedirectResult()
-          .then(result => {
-            if (result && result.user) {
-              console.log("Redirect login successful:", result.user.email);
-            }
-          })
-          .catch(error => {
-            console.error("Redirect Login Error:", error);
-            this.handleAuthFailure(error);
-          });
-
-        // Primary Reactive Auth State Listener
-        auth.onAuthStateChanged(async (user) => {
-          const authGate = document.getElementById('authGateScreen');
-          const mainApp = document.getElementById('mainAppWrapper');
-
-          if (user) {
-            state.currentUser = user;
-
-            // Check Admin Custom Claims
-            try {
-              const tokenResult = await user.getIdTokenResult();
-              state.isAdmin = !!tokenResult.claims.admin;
-            } catch(e) {
-              state.isAdmin = false;
-            }
-
-            // Sync user profile in Firestore (plve-19ef3)
-            try {
-              const userRef = db.collection('users').doc(user.uid);
-              const snap = await userRef.get();
-              if (!snap.exists) {
-                const profile = {
-                  uid: user.uid,
-                  email: user.email,
-                  displayName: user.displayName || 'Playverse Creator',
-                  photoURL: user.photoURL || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80',
-                  channelLinked: false,
-                  role: state.isAdmin ? 'admin' : 'user',
-                  createdAt: firebase.firestore.FieldValue.serverTimestamp()
-                };
-                await userRef.set(profile);
-                state.userProfile = profile;
-              } else {
-                state.userProfile = snap.data();
-                if (state.userProfile.role === 'admin') state.isAdmin = true;
-              }
-            } catch (err) {
-              console.warn("Firestore user sync:", err.message);
-            }
-
-            // Realtime Presence Tracker (plve-19ef3 RTDB)
-            try {
-              const statusRef = rtdb.ref('/status/' + user.uid);
-              statusRef.set({ online: true, lastSeen: firebase.database.ServerValue.TIMESTAMP });
-              statusRef.onDisconnect().set({ online: false, lastSeen: firebase.database.ServerValue.TIMESTAMP });
-            } catch (rtdbErr) {
-              console.warn("RTDB presence:", rtdbErr.message);
-            }
-
-            // Update Header User Avatar
-            const avatarUrl = (state.userProfile && state.userProfile.photoURL) || user.photoURL;
-            if (avatarUrl) {
-              document.getElementById('headerUserAvatar').src = avatarUrl;
-            }
-
-            // Unlock and reveal App Shell
-            authGate.classList.add('hidden');
-            mainApp.classList.remove('hidden');
-
-            this.listenToNotifications();
-            this.render();
-          } else {
-            // Locked: User is not authenticated
-            state.currentUser = null;
-            state.userProfile = null;
-            state.isAdmin = false;
-            mainApp.classList.add('hidden');
-            authGate.classList.remove('hidden');
-          }
-        });
-      },
-
-      handleAuthFailure: function(error) {
-        const btn = document.getElementById('btnGoogleSignIn');
-        btn.disabled = false;
-        btn.innerHTML = `
-          <svg class="w-5 h-5" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-          </svg>
-          <span>Continue with Google</span>
-        `;
-
-        if (error.code === 'auth/api-key-not-valid') {
-          this.showDiagnosticAdvice(
-            "API Key Validation Error (auth/api-key-not-valid)",
-            "Firebase Authentication API को Google Cloud द्वारा अस्वीकार किया गया।",
-            "1. Google Cloud Console > APIs > Enable 'Identity Toolkit API'.\n2. Credentials > API Keys > 'AIzaSyAF3BPZd4KVfkaPLveQe8PTGSlzs0rngUE' की Restrictions जाँचें।"
-          );
-        } else if (error.code === 'auth/unauthorized-domain') {
-          const currentHost = window.location.hostname;
-          this.showDiagnosticAdvice(
-            "Unauthorized Domain (" + currentHost + ")",
-            "Firebase Authentication को केवल चुनिंदा डोमेन्स से अनुरोध स्वीकार करने की अनुमति है।",
-            "Firebase Console (plve-19ef3) > Authentication > Settings > Authorized Domains में जाकर '" + currentHost + "' को Add करें।"
-          );
-        } else if (error.code === 'auth/operation-not-allowed') {
-          this.showDiagnosticAdvice(
-            "Google Sign-In Provider Disabled",
-            "Firebase Authentication में Google Provider Enable नहीं है।",
-            "Firebase Console (plve-19ef3) > Authentication > Sign-in method में जाएँ और 'Google' को Enable करें।"
-          );
-        } else {
-          this.showDiagnosticAdvice(
-            "Authentication Error",
-            error.message || "Sign-in could not be completed.",
-            "Firebase Console और Google Cloud Console सेटिंग्स को Verify करें।"
-          );
-        }
-      },
-
-      handleGoogleLogin: async function() {
-        const btn = document.getElementById('btnGoogleSignIn');
-        const errBox = document.getElementById('authGateError');
-        errBox.classList.add('hidden');
-
-        btn.disabled = true;
-        btn.innerHTML = `<i class="ph ph-spinner animate-spin text-lg"></i><span>Connecting Google...</span>`;
-
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-
-        try {
-          await auth.signInWithPopup(provider);
-        } catch (error) {
-          console.warn("Popup authentication failed, testing redirect:", error);
-          if (error.code === 'auth/popup-blocked' || error.code === 'auth/cancelled-popup-request') {
-            try {
-              await auth.signInWithRedirect(provider);
-            } catch (redirErr) {
-              this.handleAuthFailure(redirErr);
-            }
-          } else {
-            this.handleAuthFailure(error);
-          }
-        }
-      },
-
-      signOut: async function() {
-        if (confirm("Sign out of PLAYVERSE?")) {
-          if (state.currentUser) {
-            try {
-              await rtdb.ref('/status/' + state.currentUser.uid).set({
-                online: false,
-                lastSeen: firebase.database.ServerValue.TIMESTAMP
-              });
-            } catch(e) {}
-          }
-          await auth.signOut();
-        }
-      },
-
-      // ================= FIREBASE STORAGE PROFILE UPLOADS =================
-      handleProfileImageUpload: function(event) {
-        const file = event.target.files[0];
-        if (!file || !state.currentUser) return;
-
-        if (file.size > 3 * 1024 * 1024) {
-          alert("Image size exceeds 3MB limit.");
-          return;
-        }
-
-        if (!file.type.startsWith('image/')) {
-          alert("Only valid image files (JPG, PNG, WebP) are allowed.");
-          return;
-        }
-
-        const progressContainer = document.getElementById('avatarUploadProgressContainer');
-        const progressBar = document.getElementById('avatarProgressBar');
-        progressContainer.classList.remove('hidden');
-
-        const fileExt = file.name.split('.').pop();
-        const filePath = `avatars/${state.currentUser.uid}/${Date.now()}.${fileExt}`;
-        const storageRef = storage.ref(filePath);
-        const uploadTask = storageRef.put(file, { contentType: file.type });
-
-        uploadTask.on('state_changed', 
-          (snapshot) => {
-            const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
-            progressBar.style.width = progress + '%';
-          }, 
-          (error) => {
-            alert("Upload failed: " + error.message);
-            progressContainer.classList.add('hidden');
-          }, 
-          async () => {
-            try {
-              const downloadURL = await uploadTask.snapshot.ref.getDownloadURL();
-              
-              await state.currentUser.updateProfile({ photoURL: downloadURL });
-
-              await db.collection('users').doc(state.currentUser.uid).update({
-                photoURL: downloadURL,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-              });
-
-              if (state.userProfile) state.userProfile.photoURL = downloadURL;
-
-              document.getElementById('profileAvatarDisplay').src = downloadURL;
-              document.getElementById('headerUserAvatar').src = downloadURL;
-              progressContainer.classList.add('hidden');
-              alert("Profile picture updated in plve-19ef3 Storage!");
-            } catch (err) {
-              alert("Failed to finalize photo: " + err.message);
-              progressContainer.classList.add('hidden');
-            }
-          }
-        );
-      },
-
-      // ================= NAVIGATION & ROUTING =================
-      setupRouting: function() {
-        window.onpopstate = () => {
-          const page = location.hash.replace('#', '') || 'home';
-          this.navigate(page, false);
-        };
-        const initial = location.hash.replace('#', '') || 'home';
-        this.navigate(initial, false);
-      },
-
-      navigate: function(page, push = true) {
-        state.currentPage = page;
-        if (push) location.hash = page;
-
-        document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
-          if (btn.dataset.bottom === page) {
-            btn.classList.add('text-white');
-            btn.classList.remove('text-zinc-400');
-          } else {
-            btn.classList.remove('text-white');
-            btn.classList.add('text-zinc-400');
-          }
-        });
-
-        document.getElementById('headerSearchBar').classList.add('hidden');
-        this.render();
-      },
-
-      render: function() {
-        if (!state.currentUser) return;
-        const p = state.currentPage;
-        if (p === 'home') this.renderHome();
-        else if (p === 'shorts') this.renderShorts();
-        else if (p === 'longs') this.renderLongs();
-        else if (p === 'profile') this.renderProfile();
-        else if (p === 'run-ads') this.renderRunAds();
-        else if (p === 'dashboard') this.renderDashboard();
-        else if (p === 'admin') this.renderAdmin();
-        else this.renderHome();
-      },
-
-      toggleHeaderSearch: function() {
-        const bar = document.getElementById('headerSearchBar');
-        bar.classList.toggle('hidden');
-        if (!bar.classList.contains('hidden')) {
-          document.getElementById('mobileSearchInput').focus();
-        }
-      },
-
-      toggleNotifications: function() {
-        document.getElementById('notificationsSheet').classList.toggle('hidden');
-      },
-
-      listenToNotifications: function() {
-        if (!state.currentUser) return;
-        db.collection('notifications')
-          .where('recipientUid', '==', state.currentUser.uid)
-          .orderBy('createdAt', 'desc')
-          .limit(8)
-          .onSnapshot(snap => {
-            state.notifications = [];
-            let unread = false;
-            snap.forEach(doc => {
-              const d = { id: doc.id, ...doc.data() };
-              state.notifications.push(d);
-              if (!d.read) unread = true;
-            });
-
-            const badge = document.getElementById('notifBadge');
-            if (badge) {
-              if (unread) badge.classList.remove('hidden');
-              else badge.classList.add('hidden');
-            }
-
-            const list = document.getElementById('notificationsList');
-            if (list) {
-              if (state.notifications.length === 0) {
-                list.innerHTML = `<p class="text-zinc-500 text-center py-6">No notifications</p>`;
-              } else {
-                list.innerHTML = state.notifications.map(n => `
-                  <div class="p-2.5 rounded-xl bg-brand-darkElevated border border-brand-darkBorder">
-                    <p class="font-bold text-white text-xs">${n.title}</p>
-                    <p class="text-zinc-400 text-[11px] mt-0.5">${n.message}</p>
-                  </div>
-                `).join('');
-              }
-            }
-          }, err => {
-            console.warn("Notifications listener note:", err.message);
-          });
-      },
-
-      fetchActiveAds: async function() {
-        try {
-          const snap = await db.collection('campaigns').where('status', '==', 'ACTIVE').limit(10).get();
-          state.ads = [];
-          snap.forEach(doc => state.ads.push({ id: doc.id, ...doc.data() }));
-        } catch (e) {
-          console.warn("Ads query note:", e.message);
-        }
-      },
-
-      // ================= HOME VIEW =================
-      renderHome: function() {
-        const c = document.getElementById('appContainer');
-        c.innerHTML = `
-          <div class="w-full max-w-full overflow-x-auto no-scrollbar py-2 px-3 flex items-center gap-1.5 border-b border-brand-darkBorder/60 bg-[#0F0F0F]">
-            ${['All', 'Entertainment', 'Gaming', 'Tech', 'Music', 'Education'].map(cat => `
-              <button onclick="app.filterCategory('${cat}')" class="category-pill shrink-0 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition ${cat === 'All' ? 'bg-white text-zinc-950' : 'bg-brand-darkElevated text-zinc-300'}">
-                ${cat}
-              </button>
-            `).join('')}
-          </div>
-
-          <div id="promotedBannerSlot" class="px-3 pt-2"></div>
-
-          <div id="homeFeedList" class="space-y-4 py-2 w-full max-w-full overflow-hidden">
-            <div class="text-center py-16"><i class="ph ph-spinner animate-spin text-2xl text-brand-red"></i></div>
-          </div>
-        `;
-
-        this.renderPromotedBanner();
-        this.loadVideos('homeFeedList', 'all');
-      },
-
-      filterCategory: function(cat) {
-        state.activeFilter = cat.toLowerCase();
-        document.querySelectorAll('.category-pill').forEach(btn => {
-          if (btn.innerText.trim().toLowerCase() === cat.toLowerCase()) {
-            btn.className = "category-pill shrink-0 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition bg-white text-zinc-950";
-          } else {
-            btn.className = "category-pill shrink-0 px-3 py-1 rounded-lg text-xs font-semibold whitespace-nowrap transition bg-brand-darkElevated text-zinc-300";
-          }
-        });
-        this.loadVideos('homeFeedList', cat.toLowerCase());
-      },
-
-      renderPromotedBanner: function() {
-        const slot = document.getElementById('promotedBannerSlot');
-        if (!slot || state.ads.length === 0) return;
-
-        const ad = state.ads[Math.floor(Math.random() * state.ads.length)];
-        this.trackImpression(ad.id);
-
-        slot.innerHTML = `
-          <div class="border border-brand-accent/40 bg-brand-accent/5 p-3 rounded-2xl w-full max-w-full overflow-hidden">
-            <div class="flex items-center justify-between mb-2">
-              <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded bg-brand-accent text-zinc-950">Promoted</span>
-              <span class="text-[10px] text-zinc-400">Sponsored Ad</span>
-            </div>
-            <div class="w-full aspect-video rounded-xl overflow-hidden bg-black mb-2">
-              <img src="${ad.bannerUrl || `https://img.youtube.com/vi/${ad.youtubeId}/hqdefault.jpg`}" class="w-full h-full object-cover">
-            </div>
-            <h4 class="font-bold text-xs truncate text-white">${ad.title}</h4>
-            <p class="text-[11px] text-zinc-400 line-clamp-1 mt-0.5">${ad.description}</p>
-            <div class="mt-2.5 flex items-center justify-between">
-              <button onclick="app.openWatchModal('${ad.youtubeId}', 'long')" class="px-3 py-1 rounded-lg bg-brand-darkElevated text-xs font-bold text-white">Watch</button>
-              <a href="${ad.destinationUrl}" target="_blank" rel="noopener noreferrer" onclick="app.trackClick('${ad.id}')" class="px-4 py-1 rounded-lg bg-brand-accent text-zinc-950 font-bold text-xs">Visit &rarr;</a>
-            </div>
-          </div>
-        `;
-      },
-
-      loadVideos: async function(containerId, categoryFilter) {
-        const feed = document.getElementById(containerId);
-        try {
-          const snap = await db.collection('videos').orderBy('createdAt', 'desc').limit(30).get();
-          if (snap.empty) {
-            feed.innerHTML = `
-              <div class="text-center py-16 px-4 space-y-3">
-                <i class="ph ph-video text-4xl text-zinc-500"></i>
-                <p class="font-bold text-sm text-white">No Videos Shared Yet</p>
-                <button onclick="app.openPublishModal()" class="px-4 py-2 rounded-xl bg-brand-red text-white font-bold text-xs">Share Video</button>
-              </div>
-            `;
-            return;
-          }
-
-          let html = '';
-          snap.forEach(doc => {
-            const v = { id: doc.id, ...doc.data() };
-            if (categoryFilter !== 'all' && v.category && v.category.toLowerCase() !== categoryFilter) return;
-            html += this.buildAppVideoCard(v);
-          });
-
-          feed.innerHTML = html || `<div class="text-center py-12 text-xs text-zinc-500">No videos in this category.</div>`;
-        } catch (e) {
-          feed.innerHTML = `<div class="text-center text-xs text-brand-red py-8">${e.message}</div>`;
-        }
-      },
-
-      buildAppVideoCard: function(v) {
-        const isShort = v.type === 'short';
-        return `
-          <div class="w-full max-w-full overflow-hidden cursor-pointer active:opacity-90" onclick="app.openWatchModal('${v.youtubeId}', '${v.type}')">
-            <div class="relative w-full ${isShort ? 'aspect-[9/14]' : 'aspect-video'} bg-zinc-900 overflow-hidden">
-              <img src="${v.thumbnailUrl}" class="w-full h-full object-cover" loading="lazy">
-              ${isShort ? `<div class="absolute top-2 right-2 bg-brand-red text-white px-2 py-0.5 rounded text-[9px] font-black uppercase">Short</div>` : ''}
-              <div class="absolute bottom-2 right-2 bg-black/80 px-1.5 py-0.5 rounded text-[9px] font-mono text-white">YouTube</div>
-            </div>
-
-            <div class="flex gap-2.5 p-3 w-full max-w-full">
-              <img src="${v.channelAvatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80'}" class="w-9 h-9 rounded-full object-cover shrink-0">
-              <div class="min-w-0 flex-1 truncate">
-                <h3 class="font-bold text-xs text-white line-clamp-2 leading-snug">${v.title}</h3>
-                <p class="text-[11px] text-zinc-400 mt-0.5 truncate">${v.channelTitle} • ${v.category || 'General'}</p>
-              </div>
-            </div>
-          </div>
-        `;
-      },
-
-      // ================= SHORTS REEL =================
-      renderShorts: async function() {
-        const c = document.getElementById('appContainer');
-        c.innerHTML = `<div id="shortsSwiper" class="shorts-reel"></div>`;
-
-        const vp = document.getElementById('shortsSwiper');
-        vp.innerHTML = `<div class="text-center py-24"><i class="ph ph-spinner animate-spin text-3xl text-brand-red"></i></div>`;
-
-        try {
-          const snap = await db.collection('videos').where('type', '==', 'short').orderBy('createdAt', 'desc').limit(15).get();
-          if (snap.empty) {
-            vp.innerHTML = `
-              <div class="text-center py-28 px-4 space-y-3">
-                <i class="ph ph-lightning text-5xl text-amber-500"></i>
-                <p class="font-bold text-sm text-white">No Shorts Available</p>
-                <button onclick="app.openPublishModal('short')" class="px-4 py-2 rounded-xl bg-brand-red text-white font-bold text-xs">Post Short</button>
-              </div>
-            `;
-            return;
-          }
-
-          let html = '';
-          snap.forEach(doc => {
-            const s = doc.data();
-            html += `
-              <div class="short-item flex flex-col justify-end">
-                <iframe 
-                  class="absolute inset-0 w-full h-full object-cover" 
-                  src="https://www.youtube.com/embed/${s.youtubeId}?enablejsapi=1&autoplay=0&controls=1&rel=0&modestbranding=1" 
-                  allowfullscreen>
-                </iframe>
-                <div class="relative z-10 p-4 bg-gradient-to-t from-black/90 via-black/30 to-transparent pointer-events-none">
-                  <div class="flex items-center gap-2 mb-1.5 pointer-events-auto">
-                    <img src="${s.channelAvatar}" class="w-7 h-7 rounded-full object-cover border border-white">
-                    <span class="font-bold text-xs text-white drop-shadow">${s.channelTitle}</span>
-                  </div>
-                  <p class="text-xs text-zinc-200 line-clamp-2 drop-shadow">${s.title}</p>
-                </div>
-              </div>
-            `;
-          });
-          vp.innerHTML = html;
-        } catch (e) {
-          vp.innerHTML = `<div class="text-center text-xs text-brand-red py-12">${e.message}</div>`;
-        }
-      },
-
-      // ================= LONGS FEED =================
-      renderLongs: function() {
-        const c = document.getElementById('appContainer');
-        c.innerHTML = `
-          <div class="p-3 w-full max-w-full">
-            <h2 class="text-sm font-bold flex items-center gap-2 mb-2 text-zinc-300">
-              <i class="ph ph-film-strip text-blue-500"></i> Long Videos
-            </h2>
-            <div id="longsFeed" class="space-y-4"></div>
-          </div>
-        `;
-        this.loadVideos('longsFeed', 'all');
-      },
-
-      // ================= PROFILE & STORAGE AVATAR UPLOAD =================
-      renderProfile: async function() {
-        const c = document.getElementById('appContainer');
-        const user = state.currentUser;
-        const profile = state.userProfile;
-        const avatarUrl = (profile && profile.photoURL) || user.photoURL || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80';
-
-        c.innerHTML = `
-          <div class="p-4 space-y-6 w-full max-w-full overflow-hidden">
-            <div class="flex items-center gap-3.5 border-b border-brand-darkBorder pb-4">
-              <div class="relative group">
-                <img id="profileAvatarDisplay" src="${avatarUrl}" class="w-16 h-16 rounded-full object-cover border-2 border-brand-red bg-zinc-800">
-                <label class="absolute inset-0 bg-black/60 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 cursor-pointer transition">
-                  <i class="ph ph-camera text-white text-lg"></i>
-                  <input type="file" accept="image/*" class="hidden" onchange="app.handleProfileImageUpload(event)">
-                </label>
-              </div>
-
-              <div class="min-w-0 flex-1 truncate">
-                <h2 class="font-black text-base text-white truncate">${user.displayName}</h2>
-                <p class="text-[11px] text-zinc-400 truncate">${user.email}</p>
-                <div class="mt-1 flex items-center gap-2">
-                  <span class="text-[10px] px-2 py-0.5 rounded-full ${profile && profile.channelLinked ? 'bg-emerald-500/20 text-emerald-400' : 'bg-zinc-800 text-zinc-400'} font-semibold">
-                    ${profile && profile.channelLinked ? 'Channel Linked' : 'No Channel Linked'}
-                  </span>
-                  ${state.isAdmin ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 font-bold">Admin</span>` : ''}
-                </div>
-              </div>
-            </div>
-
-            <div id="avatarUploadProgressContainer" class="hidden space-y-1">
-              <div class="flex justify-between text-[10px] text-zinc-400">
-                <span>Uploading to Firebase Storage (plve-19ef3)...</span>
-              </div>
-              <div class="w-full bg-zinc-800 rounded-full h-1.5 overflow-hidden">
-                <div id="avatarProgressBar" class="bg-brand-accent h-1.5 rounded-full transition-all duration-200" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3">
-              <button onclick="app.openChannelClaimModal()" class="p-3 rounded-2xl bg-brand-darkElevated border border-brand-darkBorder flex items-center gap-2 text-xs font-bold text-white active:scale-95">
-                <i class="ph ph-link text-brand-accent text-lg"></i>
-                <span>${profile && profile.channelLinked ? 'Re-verify' : 'Link Channel'}</span>
-              </button>
-
-              <button onclick="app.navigate('dashboard')" class="p-3 rounded-2xl bg-brand-darkElevated border border-brand-darkBorder flex items-center gap-2 text-xs font-bold text-white active:scale-95">
-                <i class="ph ph-chart-line-up text-brand-red text-lg"></i>
-                <span>Creator Studio</span>
-              </button>
-            </div>
-
-            ${state.isAdmin ? `
-              <button onclick="app.navigate('admin')" class="w-full py-3 px-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 font-bold text-xs flex items-center justify-between">
-                <span class="flex items-center gap-2"><i class="ph ph-shield-check text-base"></i> Admin Moderation Panel</span>
-                <i class="ph ph-caret-right"></i>
-              </button>
-            ` : ''}
-
-            ${profile && profile.channelLinked && profile.linkedChannel ? `
-              <div class="p-3 rounded-2xl bg-brand-darkElevated/40 border border-brand-darkBorder space-y-2">
-                <div class="flex items-center gap-3">
-                  <img src="${profile.linkedChannel.thumbnail}" class="w-10 h-10 rounded-full object-cover">
-                  <div class="min-w-0 flex-1 truncate">
-                    <h4 class="font-bold text-xs text-white truncate">${profile.linkedChannel.title}</h4>
-                    <p class="text-[10px] text-zinc-400">${Number(profile.linkedChannel.subscriberCount).toLocaleString()} Subscribers</p>
-                  </div>
-                </div>
-              </div>
-            ` : ''}
-
-            <div class="pt-2 space-y-2 border-t border-brand-darkBorder">
-              <button onclick="app.navigate('run-ads')" class="w-full py-3 px-4 rounded-xl bg-brand-accent/10 border border-brand-accent/30 text-brand-accent font-bold text-xs flex items-center justify-between">
-                <span>Promote Video with Ads</span>
-                <i class="ph ph-caret-right"></i>
-              </button>
-
-              <button onclick="app.signOut()" class="w-full py-3 px-4 rounded-xl bg-red-950/30 border border-brand-red/30 text-brand-red font-bold text-xs flex items-center justify-between">
-                <span>Sign Out of Account</span>
-                <i class="ph ph-sign-out"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      },
-
-      // ================= CREATOR STUDIO & RUN ADS =================
-      renderDashboard: async function() {
-        const c = document.getElementById('appContainer');
-        c.innerHTML = `
-          <div class="p-4 space-y-5 w-full max-w-full overflow-hidden">
-            <h2 class="text-base font-black text-white flex items-center gap-2">
-              <i class="ph ph-chart-line-up text-brand-red"></i> Creator Analytics
-            </h2>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <div class="p-3 rounded-2xl bg-brand-darkElevated border border-brand-darkBorder">
-                <span class="text-[10px] text-zinc-400">Total Campaigns</span>
-                <p id="dashCampCount" class="text-xl font-black text-white mt-1">0</p>
-              </div>
-              <div class="p-3 rounded-2xl bg-brand-darkElevated border border-brand-darkBorder">
-                <span class="text-[10px] text-zinc-400">Real Impressions</span>
-                <p id="dashImpCount" class="text-xl font-black text-brand-accent mt-1">0</p>
-              </div>
-            </div>
-
-            <div class="space-y-3">
-              <h3 class="font-bold text-xs text-zinc-300">My Campaigns</h3>
-              <div id="dashCampaignsList" class="space-y-2">
-                <div class="text-center py-6"><i class="ph ph-spinner animate-spin text-lg"></i></div>
-              </div>
-            </div>
-          </div>
-        `;
-
-        try {
-          const snap = await db.collection('campaigns').where('creatorUid', '==', state.currentUser.uid).get();
-          let totalImp = 0;
-          let html = '';
-
-          snap.forEach(doc => {
-            const data = doc.data();
-            totalImp += (data.impressionsDelivered || 0);
-            html += `
-              <div class="p-3 rounded-xl bg-brand-darkElevated border border-brand-darkBorder space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <h4 class="font-bold text-xs text-white truncate max-w-[200px]">${data.title}</h4>
-                  <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${data.status === 'ACTIVE' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">${data.status}</span>
-                </div>
-                <div class="flex justify-between text-[11px] text-zinc-400 font-mono">
-                  <span>Budget: ₹${data.budgetINR}</span>
-                  <span>Imp: ${data.impressionsDelivered || 0} / ${data.estimatedImpressions}</span>
-                </div>
-              </div>
-            `;
-          });
-
-          document.getElementById('dashCampCount').innerText = snap.size;
-          document.getElementById('dashImpCount').innerText = totalImp.toLocaleString();
-          document.getElementById('dashCampaignsList').innerHTML = html || `<p class="text-center py-4 text-xs text-zinc-500">No campaigns launched yet.</p>`;
-        } catch (e) {
-          document.getElementById('dashCampaignsList').innerHTML = `<p class="text-xs text-brand-red">${e.message}</p>`;
-        }
-      },
-
-      renderRunAds: function() {
-        const c = document.getElementById('appContainer');
-        c.innerHTML = `
-          <div class="p-4 space-y-4 w-full max-w-full overflow-hidden">
-            <div>
-              <span class="text-[10px] font-black uppercase text-brand-accent">Playverse Ads</span>
-              <h2 class="text-xl font-black text-white">Promote Your Video</h2>
-              <p class="text-xs text-zinc-400 mt-0.5">Genuine organic placements on PLAYVERSE feeds. Guaranteed zero bot traffic.</p>
-            </div>
-
-            <form id="adForm" onsubmit="app.processAdCheckout(event)" class="space-y-3.5 bg-brand-darkElevated border border-brand-darkBorder p-4 rounded-2xl w-full">
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">YouTube Video Link *</label>
-                <input type="url" id="adVideoUrl" required placeholder="https://youtube.com/watch?v=..." class="w-full bg-[#181818] border border-brand-darkBorder rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent">
-              </div>
-
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Destination URL *</label>
-                <input type="url" id="adDestUrl" required placeholder="https://yourwebsite.com or channel link" class="w-full bg-[#181818] border border-brand-darkBorder rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent">
-              </div>
-
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Ad Headline *</label>
-                <input type="text" id="adTitle" required maxlength="60" placeholder="Catchy title (max 60 chars)" class="w-full bg-[#181818] border border-brand-darkBorder rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent">
-              </div>
-
-              <div>
-                <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Description *</label>
-                <textarea id="adDesc" required maxlength="120" rows="2" placeholder="Brief description" class="w-full bg-[#181818] border border-brand-darkBorder rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-brand-accent"></textarea>
-              </div>
-
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Budget (INR ₹)</label>
-                  <select id="adBudgetSelect" onchange="app.calculateAdEstimate()" class="w-full bg-[#181818] border border-brand-darkBorder rounded-xl px-2 py-2 text-xs text-white font-mono">
-                    <option value="500">₹500</option>
-                    <option value="1000" selected>₹1,000</option>
-                    <option value="2500">₹2,500</option>
-                  </select>
-                </div>
-                <div>
-                  <label class="block text-[10px] font-bold uppercase text-zinc-400 mb-1">Duration</label>
-                  <select id="adDurationSelect" class="w-full bg-[#181818] border border-brand-darkBorder rounded-xl px-2 py-2 text-xs text-white">
-                    <option value="3">3 Days</option>
-                    <option value="7" selected>7 Days</option>
-                  </select>
-                </div>
-              </div>
-
-              <div class="p-2.5 rounded-xl bg-brand-accent/5 border border-brand-accent/20 text-xs flex justify-between font-medium">
-                <span class="text-zinc-400">Estimated Impressions:</span>
-                <span id="adCalcImpressions" class="font-bold text-brand-accent font-mono">~20,000</span>
-              </div>
-
-              <button type="submit" id="btnLaunchAd" class="w-full py-3 rounded-xl bg-gradient-to-r from-brand-red to-orange-600 text-white font-bold text-xs shadow-lg shadow-brand-red/30 transition flex items-center justify-center gap-1.5">
-                <i class="ph ph-lock-simple text-sm"></i>
-                <span>Submit Campaign</span>
-              </button>
-            </form>
-          </div>
-        `;
-        this.calculateAdEstimate();
-      },
-
-      calculateAdEstimate: function() {
-        const b = parseInt(document.getElementById('adBudgetSelect').value, 10);
-        document.getElementById('adCalcImpressions').innerText = `~${(b * 20).toLocaleString()}`;
-      },
-
-      processAdCheckout: async function(e) {
-        e.preventDefault();
-        const btn = document.getElementById('btnLaunchAd');
-        btn.disabled = true;
-        btn.innerHTML = `<i class="ph ph-spinner animate-spin"></i> Submitting...`;
-
-        try {
-          const videoUrl = document.getElementById('adVideoUrl').value.trim();
-          const match = videoUrl.match(YT_REGEX.video) || videoUrl.match(YT_REGEX.short);
-          if (!match || !match[1]) throw new Error("Invalid YouTube link");
-
-          const ytId = match[1];
-          const destUrl = document.getElementById('adDestUrl').value.trim();
-          const title = document.getElementById('adTitle').value.trim();
-          const desc = document.getElementById('adDesc').value.trim();
-          const budget = parseInt(document.getElementById('adBudgetSelect').value, 10);
-          const duration = parseInt(document.getElementById('adDurationSelect').value, 10);
-
-          await db.collection('campaigns').add({
-            title: title,
-            description: desc,
-            youtubeId: ytId,
-            destinationUrl: destUrl,
-            bannerUrl: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
-            budgetINR: budget,
-            durationDays: duration,
-            estimatedImpressions: budget * 20,
-            impressionsDelivered: 0,
-            clicksDelivered: 0,
-            creatorUid: state.currentUser.uid,
-            creatorEmail: state.currentUser.email,
-            status: "PENDING_APPROVAL",
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-
-          alert("Ad campaign submitted successfully! Awaiting Admin Approval.");
-          app.navigate('dashboard');
-        } catch (err) {
-          alert(err.message);
-        } finally {
-          btn.disabled = false;
-          btn.innerText = "Submit Campaign";
-        }
-      },
-
-      // ================= ADMIN MODERATION VIEW =================
-      renderAdmin: async function() {
-        const c = document.getElementById('appContainer');
-        if (!state.currentUser || !state.isAdmin) {
-          c.innerHTML = `<div class="p-8 text-center text-xs text-rose-500 font-bold">Access Denied: Admins Only</div>`;
-          return;
-        }
-
-        c.innerHTML = `
-          <div class="p-4 space-y-4 w-full max-w-full overflow-hidden">
-            <div>
-              <span class="text-[10px] font-black uppercase text-amber-500">PLAYVERSE MODERATION</span>
-              <h2 class="text-xl font-black text-white">Pending Campaigns</h2>
-              <p class="text-xs text-zinc-400">Review submitted video campaigns before activating them in public feeds.</p>
-            </div>
-
-            <div id="adminQueueList" class="space-y-3">
-              <div class="text-center py-8"><i class="ph ph-spinner animate-spin text-2xl text-amber-500"></i></div>
-            </div>
-          </div>
-        `;
-
-        try {
-          const snap = await db.collection('campaigns').where('status', '==', 'PENDING_APPROVAL').get();
-          const queue = document.getElementById('adminQueueList');
-          if (snap.empty) {
-            queue.innerHTML = `<p class="text-center py-8 text-xs text-zinc-500">No campaigns waiting for moderation.</p>`;
-            return;
-          }
-
-          queue.innerHTML = snap.docs.map(doc => {
-            const d = doc.data();
-            return `
-              <div class="p-3.5 rounded-2xl bg-brand-darkElevated border border-brand-darkBorder space-y-2.5">
-                <div class="flex items-center justify-between">
-                  <h4 class="font-bold text-xs text-white truncate max-w-[200px]">${d.title}</h4>
-                  <span class="text-[10px] font-mono text-zinc-400">₹${d.budgetINR}</span>
-                </div>
-                <p class="text-[11px] text-zinc-400 line-clamp-2">${d.description}</p>
-                <div class="flex items-center justify-between pt-1 border-t border-brand-darkBorder/60 text-[10px]">
-                  <span class="text-zinc-500 truncate max-w-[150px]">${d.creatorEmail}</span>
-                  <div class="flex items-center gap-2">
-                    <button onclick="app.moderateCampaign('${doc.id}', 'ACTIVE')" class="px-3 py-1 rounded-lg bg-emerald-500 text-zinc-950 font-bold">Approve</button>
-                    <button onclick="app.moderateCampaign('${doc.id}', 'REJECTED')" class="px-3 py-1 rounded-lg bg-rose-500 text-white font-bold">Reject</button>
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join('');
-        } catch (e) {
-          document.getElementById('adminQueueList').innerHTML = `<p class="text-xs text-brand-red">${e.message}</p>`;
-        }
-      },
-
-      moderateCampaign: async function(campaignId, status) {
-        try {
-          await db.collection('campaigns').doc(campaignId).update({
-            status: status,
-            reviewedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            reviewedBy: state.currentUser.uid
-          });
-          alert(`Campaign marked as ${status}`);
-          this.renderAdmin();
-          this.fetchActiveAds();
-        } catch(e) {
-          alert("Moderation error: " + e.message);
-        }
-      },
-
-      // ================= WATCH MODAL ENGINE =================
-      openWatchModal: function(youtubeId, type) {
-        state.activeVideoId = youtubeId;
-        const modal = document.getElementById('watchModal');
-        const frame = document.getElementById('playerFrameWrapper');
-
-        frame.innerHTML = `
-          <iframe 
-            src="https://www.youtube.com/embed/${youtubeId}?autoplay=1&enablejsapi=1&rel=0&modestbranding=1" 
-            title="Playverse Player" 
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-            allowfullscreen>
-          </iframe>
-        `;
-
-        document.getElementById('watchYouTubeExternal').href = `https://www.youtube.com/watch?v=${youtubeId}`;
-
-        if (state.ads.length > 0) {
-          const ad = state.ads[Math.floor(Math.random() * state.ads.length)];
-          state.activeAdCampaign = ad;
-          this.trackImpression(ad.id);
-
-          document.getElementById('watchAdBanner').src = ad.bannerUrl || `https://img.youtube.com/vi/${ad.youtubeId}/hqdefault.jpg`;
-          document.getElementById('watchAdTitle').innerText = ad.title;
-          document.getElementById('watchAdDesc').innerText = ad.description;
-          document.getElementById('watchAdSlot').classList.remove('hidden');
-        } else {
-          document.getElementById('watchAdSlot').classList.add('hidden');
-        }
-
-        this.fetchWatchDetails(youtubeId);
-        this.populateWatchNext(youtubeId);
-
-        modal.classList.remove('hidden');
-      },
-
-      fetchWatchDetails: async function(ytId) {
-        try {
-          const q = await db.collection('videos').where('youtubeId', '==', ytId).limit(1).get();
-          if (!q.empty) {
-            const doc = q.docs[0];
-            const d = doc.data();
-            state.activeDocId = doc.id;
-            document.getElementById('watchVideoTitle').innerText = d.title || 'Untitled';
-            document.getElementById('watchChannelName').innerText = d.channelTitle || 'Creator';
-            document.getElementById('watchChannelAvatar').src = d.channelAvatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80';
-            document.getElementById('watchVideoDesc').innerText = d.description || 'No description provided.';
-            document.getElementById('watchLikeCount').innerText = d.likes || 0;
-            this.loadComments(doc.id);
-          }
-        } catch (e) {
-          console.error(e);
-        }
-      },
-
-      likeCurrentVideo: async function() {
-        if (!state.activeDocId) return;
-        await db.collection('videos').doc(state.activeDocId).update({ likes: firebase.firestore.FieldValue.increment(1) });
-        const cur = parseInt(document.getElementById('watchLikeCount').innerText, 10);
-        document.getElementById('watchLikeCount').innerText = cur + 1;
-      },
-
-      postComment: async function() {
-        const input = document.getElementById('watchCommentInput');
-        const text = input.value.trim();
-        if (!text || !state.activeDocId) return;
-
-        input.value = '';
-        await db.collection('videos').doc(state.activeDocId).collection('comments').add({
-          authorName: state.currentUser.displayName,
-          authorAvatar: state.currentUser.photoURL,
-          commentText: text,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp()
-        });
-
-        this.loadComments(state.activeDocId);
-      },
-
-      loadComments: async function(docId) {
-        const list = document.getElementById('watchCommentsList');
-        try {
-          const snap = await db.collection('videos').doc(docId).collection('comments').orderBy('createdAt', 'desc').limit(10).get();
-          if (snap.empty) {
-            list.innerHTML = `<p class="text-[10px] text-zinc-500">No comments yet.</p>`;
-            return;
-          }
-          list.innerHTML = snap.docs.map(d => {
-            const c = d.data();
-            return `
-              <div class="flex gap-2 text-xs">
-                <img src="${c.authorAvatar || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80'}" class="w-6 h-6 rounded-full object-cover">
-                <div>
-                  <span class="font-bold text-white text-[11px]">${c.authorName}</span>
-                  <p class="text-zinc-300 text-[11px] leading-tight">${c.commentText}</p>
-                </div>
-              </div>
-            `;
-          }).join('');
-        } catch (e) {
-          list.innerHTML = '';
-        }
-      },
-
-      populateWatchNext: async function(currentYtId) {
-        const queue = document.getElementById('watchNextFeed');
-        try {
-          const snap = await db.collection('videos').limit(6).get();
-          queue.innerHTML = snap.docs.filter(d => d.data().youtubeId !== currentYtId).map(doc => {
-            const v = doc.data();
-            return `
-              <div class="flex gap-2.5 cursor-pointer" onclick="app.openWatchModal('${v.youtubeId}', '${v.type}')">
-                <img src="${v.thumbnailUrl}" class="w-24 aspect-video object-cover rounded-lg bg-zinc-800 shrink-0">
-                <div class="min-w-0 flex-1 truncate">
-                  <h5 class="text-xs font-bold text-white line-clamp-2 leading-snug">${v.title}</h5>
-                  <p class="text-[10px] text-zinc-400 mt-0.5 truncate">${v.channelTitle}</p>
-                </div>
-              </div>
-            `;
-          }).join('');
-        } catch (e) {
-          queue.innerHTML = '';
-        }
-      },
-
-      closeWatchModal: function() {
-        document.getElementById('watchModal').classList.add('hidden');
-        document.getElementById('playerFrameWrapper').innerHTML = '';
-      },
-
-      triggerAdClick: function() {
-        if (state.activeAdCampaign) {
-          this.trackClick(state.activeAdCampaign.id);
-          window.open(state.activeAdCampaign.destinationUrl, '_blank');
-        }
-      },
-
-      trackImpression: function(id) {
-        db.collection('campaigns').doc(id).update({
-          impressionsDelivered: firebase.firestore.FieldValue.increment(1)
-        }).catch(() => {});
-      },
-
-      trackClick: function(id) {
-        db.collection('campaigns').doc(id).update({
-          clicksDelivered: firebase.firestore.FieldValue.increment(1)
-        }).catch(() => {});
-      },
-
-      shareCurrentVideo: function() {
-        if (navigator.share) {
-          navigator.share({ title: 'PLAYVERSE', url: window.location.href }).catch(() => {});
-        } else {
-          navigator.clipboard.writeText(window.location.href);
-          alert("Video link copied to clipboard!");
-        }
-      },
-
-      // ================= PUBLISH VIDEO & CHANNEL ACTIONS =================
-      openPublishModal: function(type = 'long') {
-        document.getElementById('publishModal').classList.remove('hidden');
-        this.setPublishType(type);
-      },
-
-      setPublishType: function(type) {
-        state.publishType = type;
-        const s = document.getElementById('typeSelectorShort');
-        const l = document.getElementById('typeSelectorLong');
-        if (type === 'short') {
-          s.className = "p-2.5 rounded-xl border border-brand-red bg-brand-red/10 text-brand-red font-bold text-xs flex items-center justify-center gap-1.5";
-          l.className = "p-2.5 rounded-xl border border-brand-darkBorder text-zinc-400 font-bold text-xs flex items-center justify-center gap-1.5";
-        } else {
-          l.className = "p-2.5 rounded-xl border border-brand-red bg-brand-red/10 text-brand-red font-bold text-xs flex items-center justify-center gap-1.5";
-          s.className = "p-2.5 rounded-xl border border-brand-darkBorder text-zinc-400 font-bold text-xs flex items-center justify-center gap-1.5";
-        }
-      },
-
-      inspectYouTubeVideo: async function() {
-        const url = document.getElementById('publishUrlInput').value.trim();
-        const err = document.getElementById('publishErrorMsg');
-        const btn = document.getElementById('btnInspectVideo');
-        err.classList.add('hidden');
-
-        let ytId = null;
-        let detectedType = state.publishType || 'long';
-
-        if (url.includes('/shorts/')) {
-          const m = url.match(YT_REGEX.short);
-          if (m) { ytId = m[1]; detectedType = 'short'; }
-        } else {
-          const m = url.match(YT_REGEX.video);
-          if (m) ytId = m[1];
-        }
-
-        if (!ytId) {
-          err.innerText = "Invalid YouTube Link";
-          err.classList.remove('hidden');
-          return;
-        }
-
-        btn.disabled = true;
-        btn.innerHTML = `<i class="ph ph-spinner animate-spin"></i>`;
-
-        try {
-          const oEmbedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${ytId}&format=json`;
-          const resp = await fetch(oEmbedUrl);
-          
-          let title = "YouTube Video";
-          let channel = "Creator";
-          
-          if (resp.ok) {
-            const data = await resp.json();
-            title = data.title;
-            channel = data.author_name;
-          }
-
-          state.currentInspectVideo = {
-            youtubeId: ytId,
-            type: detectedType,
-            title: title,
-            description: `Shared on PLAYVERSE via YouTube`,
-            thumbnailUrl: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`,
-            channelTitle: channel
-          };
-
-          this.setPublishType(detectedType);
-          document.getElementById('publishPreviewThumb').src = state.currentInspectVideo.thumbnailUrl;
-          document.getElementById('publishPreviewTitle').innerText = state.currentInspectVideo.title;
-          document.getElementById('publishPreviewChannel').innerText = state.currentInspectVideo.channelTitle;
-          document.getElementById('publishPreviewBadge').innerText = detectedType.toUpperCase();
-          document.getElementById('publishPreviewSection').classList.remove('hidden');
-        } catch (e) {
-          err.innerText = e.message;
-          err.classList.remove('hidden');
-        } finally {
-          btn.disabled = false;
-          btn.innerText = "Fetch";
-        }
-      },
-
-      submitPublishVideo: async function() {
-        if (!state.currentInspectVideo) return;
-        const btn = document.getElementById('btnConfirmPublish');
-        btn.disabled = true;
-        btn.innerText = "Publishing...";
-
-        try {
-          const category = document.getElementById('publishCategorySelect').value;
-          await db.collection('videos').add({
-            ...state.currentInspectVideo,
-            category: category,
-            creatorUid: state.currentUser.uid,
-            creatorName: state.currentUser.displayName,
-            channelAvatar: (state.userProfile && state.userProfile.photoURL) || state.currentUser.photoURL || '',
-            likes: 0,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-
-          this.closeModal('publishModal');
-          alert("Video shared successfully on PLAYVERSE!");
-          this.navigate(state.currentInspectVideo.type === 'short' ? 'shorts' : 'home');
-        } catch (e) {
-          alert("Error: " + e.message);
-        } finally {
-          btn.disabled = false;
-          btn.innerText = "Publish to PLAYVERSE Feed";
-        }
-      },
-
-      openChannelClaimModal: function() {
-        document.getElementById('channelClaimModal').classList.remove('hidden');
-      },
-
-      verifyAndFetchChannel: async function() {
-        const input = document.getElementById('channelClaimInput').value.trim();
-        const err = document.getElementById('channelClaimError');
-        const btn = document.getElementById('btnFetchChannel');
-        err.classList.add('hidden');
-
-        if (!input) {
-          err.innerText = "Enter channel URL or handle";
-          err.classList.remove('hidden');
-          return;
-        }
-
-        btn.disabled = true;
-        btn.innerText = "Verifying...";
-
-        try {
-          let handle = input;
-          if (input.includes('@')) {
-            handle = '@' + input.split('@')[1].split('/')[0];
-          }
-
-          state.currentClaimChannel = {
-            id: handle,
-            title: handle,
-            customUrl: handle,
-            thumbnail: state.currentUser.photoURL || 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80',
-            subscriberCount: 1000
-          };
-
-          document.getElementById('claimAvatar').src = state.currentClaimChannel.thumbnail;
-          document.getElementById('claimTitle').innerText = state.currentClaimChannel.title;
-          document.getElementById('claimHandle').innerText = state.currentClaimChannel.customUrl;
-          document.getElementById('claimSubCount').innerText = `Verified YouTube Channel`;
-          document.getElementById('channelClaimPreview').classList.remove('hidden');
-        } catch (e) {
-          err.innerText = e.message;
-          err.classList.remove('hidden');
-        } finally {
-          btn.disabled = false;
-          btn.innerText = "Verify";
-        }
-      },
-
-      commitChannelLink: async function() {
-        if (!state.currentClaimChannel) return;
-        const btn = document.getElementById('btnConfirmClaim');
-        btn.disabled = true;
-        btn.innerText = "Anchoring...";
-
-        try {
-          await db.collection('users').doc(state.currentUser.uid).update({
-            channelLinked: true,
-            linkedChannel: state.currentClaimChannel
-          });
-
-          if (state.userProfile) {
-            state.userProfile.channelLinked = true;
-            state.userProfile.linkedChannel = state.currentClaimChannel;
-          }
-
-          this.closeModal('channelClaimModal');
-          alert("YouTube channel verified & anchored!");
-          this.renderProfile();
-        } catch (e) {
-          alert("Error: " + e.message);
-        } finally {
-          btn.disabled = false;
-          btn.innerText = "Confirm & Anchor Channel";
-        }
-      },
-
-      closeModal: function(id) {
-        document.getElementById(id).classList.add('hidden');
-      },
-
-      handleSearch: async function(e) {
-        e.preventDefault();
-        const query = document.getElementById('mobileSearchInput').value.trim().toLowerCase();
-        if (!query) return;
-
-        this.navigate('home');
-        const feed = document.getElementById('homeFeedList');
-        feed.innerHTML = `<div class="text-center py-12 text-xs text-zinc-400">Searching "${query}"...</div>`;
-
-        try {
-          const snap = await db.collection('videos').get();
-          let results = [];
-          snap.forEach(doc => {
-            const v = { id: doc.id, ...doc.data() };
-            if (
-              (v.title && v.title.toLowerCase().includes(query)) ||
-              (v.channelTitle && v.channelTitle.toLowerCase().includes(query)) ||
-              (v.category && v.category.toLowerCase().includes(query))
-            ) {
-              results.push(v);
-            }
-          });
-
-          if (results.length === 0) {
-            feed.innerHTML = `<div class="text-center py-12 text-xs text-zinc-500">No results found for "${query}"</div>`;
-            return;
-          }
-
-          feed.innerHTML = results.map(v => this.buildAppVideoCard(v)).join('');
-        } catch (err) {
-          feed.innerHTML = `<div class="text-center text-xs text-brand-red">${err.message}</div>`;
-        }
-      }
-    };
-
-    document.addEventListener('DOMContentLoaded', () => {
-      app.init();
+  }catch(e){ alert("Like nahi hua: "+e.message); }
+  refreshLikeButtons(key);
+}
+function refreshLikeButtons(key){
+  const liked = likedSet.has(key);
+  const wl = $("wLike");
+  if (currentWatch === key){ wl.classList.toggle("liked", liked); $("wLikeCount").textContent = postsCache[key]?.likes || 0; }
+  document.querySelectorAll('[data-like-for="'+key+'"]').forEach(b => {
+    b.classList.toggle("liked", liked);
+    const c = b.querySelector("span.cnt"); if (c) c.textContent = postsCache[key]?.likes || 0;
+  });
+}
+$("wLike").addEventListener("click", () => { if (currentWatch) toggleLike(currentWatch); });
+async function recordView(key){
+  if (!currentUser || !key) return;
+  try{
+    const seen = db.ref("creatorViews/"+key+"/"+currentUser.uid);
+    const snap = await seen.once("value"); if (snap.exists()) return;
+    await seen.set(true);
+    await db.ref("creatorPosts/"+key+"/views").transaction(v => (v||0)+1);
+  }catch(e){}
+}
+
+/* ---------- Cards ---------- */
+function thumbInner(p, info){
+  if (info.type === "youtube") return '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+encodeURIComponent(info.id)+'/hqdefault.jpg">';
+  return '<div class="ph" style="background:linear-gradient(135deg,'+colorFor(p.title)+',#222)">▶</div>';
+}
+function platLabel(info){ return info.type === "external" ? "Link" : info.type.charAt(0).toUpperCase() + info.type.slice(1); }
+function makeCard(key, p){
+  const info = getEmbedInfo(p.url || "");
+  const c = document.createElement("div"); c.className = "card";
+  c.innerHTML = '<div class="thumb">'+thumbInner(p, info)+'<span class="plat">'+safeText(platLabel(info))+'</span></div>'+
+    '<div class="card-info"><div class="avatar" style="width:30px;height:30px;font-size:12px"></div><div style="min-width:0"><div class="card-title">'+safeText(p.title||"Untitled")+'</div><div class="card-meta">'+safeText(p.authorName||"Creator")+'<br>'+safeText(fmtCount(p.views,"view"))+' • '+safeText(timeAgo(p.createdAt))+'</div></div></div>';
+  paintAvatar(c.querySelector(".avatar"), p.uid, p.authorName);
+  c.addEventListener("click", () => openWatch(key));
+  return c;
+}
+function makeShortCard(key, p){
+  const info = getEmbedInfo(p.url || "");
+  const c = document.createElement("div"); c.className = "short-card";
+  c.innerHTML = '<div class="short-thumb">'+(info.type==="youtube"
+      ? '<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+encodeURIComponent(info.id)+'/hqdefault.jpg">'
+      : '<div class="ph" style="background:linear-gradient(160deg,'+colorFor(p.title)+',#111)">▶</div>')+
+    '<span class="views">'+safeText(fmtCount(p.views,"view"))+'</span></div><div class="t">'+safeText(p.title||"Short")+'</div>';
+  c.addEventListener("click", () => openShorts(key));
+  return c;
+}
+function sortedEntries(){ return Object.entries(postsCache).sort((a,b) => (b[1].createdAt||0) - (a[1].createdAt||0)); }
+function shortsEntries(){ return sortedEntries().filter(([k,p]) => !!p.isShort); }
+
+function renderFeed(){
+  const showShelf = filter === "all" && !query && shortsEntries().length > 0;
+  $("shortsShelfWrap").classList.toggle("hidden", !showShelf);
+  const shelf = $("shortsShelf"); shelf.innerHTML = "";
+  if (showShelf) shortsEntries().slice(0,20).forEach(([k,p]) => shelf.appendChild(makeShortCard(k,p)));
+
+  let entries = sortedEntries().filter(([k,p]) => {
+    if (filter === "mine") return currentUser && p.uid === currentUser.uid;
+    if (filter === "shorts") return !!p.isShort;
+    if (filter === "all") return !p.isShort;
+    return p.platform === filter && !p.isShort;
+  });
+  if (query) entries = entries.filter(([k,p]) => ((p.title||"")+" "+(p.description||"")+" "+(p.authorName||"")).toLowerCase().includes(query));
+
+  const list = $("postList"); list.innerHTML = "";
+  if (!entries.length){
+    list.innerHTML = '<div class="empty">'+(Object.keys(postsCache).length ? "Koi video match nahi hua." : "Abhi koi video nahi. Pehle profile banayein, phir link share karein.")+'</div>';
+    return;
+  }
+  if (filter === "shorts"){
+    list.className = "shelf"; list.style.flexWrap = "wrap"; list.style.overflow = "visible";
+    entries.forEach(([k,p]) => list.appendChild(makeShortCard(k,p)));
+  } else {
+    list.className = "grid"; list.style.cssText = "";
+    entries.forEach(([k,p]) => list.appendChild(makeCard(k,p)));
+  }
+}
+
+/* ---------- Data listeners ---------- */
+function loadPosts(){
+  db.ref("creatorPosts").orderByChild("createdAt").limitToLast(200).on("value", snap => {
+    postsCache = snap.val() || {};
+    renderFeed(); updateProfileSheet();
+    if (currentWatch){
+      if (!postsCache[currentWatch]) showFeed();
+      else { $("wMeta").textContent = fmtCount(postsCache[currentWatch].views,"view") + " • " + timeAgo(postsCache[currentWatch].createdAt); refreshLikeButtons(currentWatch); }
+    }
+    document.querySelectorAll(".short-side button[data-like-for]").forEach(b => refreshLikeButtons(b.dataset.likeFor));
+  }, err => { $("postList").innerHTML = '<div class="empty">Posts load nahi hue. Firebase rules check karein.<br>'+safeText(err.message)+'</div>'; });
+}
+function loadMyLikes(){
+  if (!currentUser) return;
+  db.ref("creatorLikes").on("value", snap => {
+    likedSet = new Set();
+    const all = snap.val() || {};
+    Object.entries(all).forEach(([key, users]) => { if (users && users[currentUser.uid]) likedSet.add(key); });
+    if (currentWatch) refreshLikeButtons(currentWatch);
+    document.querySelectorAll(".short-side button[data-like-for]").forEach(b => refreshLikeButtons(b.dataset.likeFor));
+  }, () => {});
+}
+function loadProfile(){
+  db.ref("creatorProfiles/"+currentUser.uid).once("value").then(snap => {
+    profile = snap.val();
+    if (profile){ renderComposerIdentity(); setProfileMode(false); }
+    else { setProfileMode(true); }
+    updateProfileSheet();
+  }).catch(() => setProfileMode(true));
+}
+function loadChat(){
+  db.ref("globalChat").limitToLast(100).on("value", snap => {
+    const box = $("chatMessages"); box.innerHTML = "";
+    const entries = Object.values(snap.val() || {}).sort((a,b) => (a.createdAt||0) - (b.createdAt||0));
+    if (!entries.length){ box.innerHTML = '<div class="empty">Abhi koi message nahi.</div>'; return; }
+    entries.forEach(m => {
+      const name = m.name || shortId(m.uid);
+      const d = document.createElement("div"); d.className = "message";
+      d.innerHTML = '<div class="avatar" style="width:28px;height:28px;font-size:12px"></div><div class="bubble"><strong>'+safeText(name)+(m.uid===currentUser?.uid?' (you)':'')+'</strong> <span class="small">'+safeText(new Date(m.createdAt||Date.now()).toLocaleTimeString())+'</span><div>'+safeText(m.message)+'</div></div>';
+      paintAvatar(d.querySelector(".avatar"), m.uid, name); box.appendChild(d);
     });
-  </script>
+    box.scrollTop = box.scrollHeight;
+  }, err => { $("chatMessages").innerHTML = '<div class="empty">Chat unavailable: '+safeText(err.message)+'</div>'; });
+}
+$("sendChatBtn").addEventListener("click", sendChat);
+$("chatInput").addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+async function sendChat(){
+  const input = $("chatInput"), message = input.value.trim(); if (!message) return;
+  if (!currentUser) return alert("Connecting…");
+  if (!profile) return alert("Chat ke liye pehle profile banayein.");
+  if (/https?:\/\/|www\./i.test(message)) return alert("Chat mein links allowed nahi.");
+  const btn = $("sendChatBtn"); btn.disabled = true;
+  try{ await db.ref("globalChat").push({uid:currentUser.uid, name:profile.name, message, createdAt:firebase.database.ServerValue.TIMESTAMP}); input.value = ""; }
+  catch(e){ alert("Message nahi gaya: "+e.message); }
+  finally{ btn.disabled = false; }
+}
+
+/* ---------- Preview & publish ---------- */
+function checkPreview(){
+  const info = getEmbedInfo($("videoUrl").value); previewInfo = info;
+  const area = $("previewArea"); area.className = "notice" + (info.error ? " warn" : "");
+  if (info.error){ area.textContent = info.error; return false; }
+  area.textContent = "Link pehchana gaya: "+info.type+". Playback platform ki settings par depend karta hai.";
+  if (info.isShortUrl) $("isShort").checked = true;
+  const holder = document.createElement("div"); holder.className = "player"; holder.style.marginTop = "10px"; area.appendChild(holder);
+  renderEmbed(info, holder, false);
+  return true;
+}
+$("previewBtn").addEventListener("click", checkPreview);
+$("videoUrl").addEventListener("input", () => { previewInfo = null; $("previewArea").className = "notice"; $("previewArea").textContent = "Link badla. Preview dobara check karein."; });
+$("publishBtn").addEventListener("click", async () => {
+  if (!currentUser || !profile) return alert("Pehle profile banayein.");
+  const title = $("videoTitle").value.trim(), url = $("videoUrl").value.trim(), description = $("videoDescription").value.trim();
+  if (!title) return alert("Video title dalein.");
+  const info = getEmbedInfo(url); if (info.error) return alert(info.error);
+  if (info.type === "external") return alert("Ye platform abhi in-page preview ke liye supported nahi hai. YouTube, Instagram ya Vimeo link dein.");
+  if (!previewInfo || normalizeUrl($("videoUrl").value)?.href !== normalizeUrl(url)?.href){ if (!checkPreview()) return; }
+  const btn = $("publishBtn"); btn.disabled = true; btn.textContent = "Post ho raha hai…";
+  try{
+    await db.ref("creatorPosts").push({
+      uid: currentUser.uid, authorName: profile.name, authorLink: profile.link,
+      title, url: info.url, description, platform: info.type, isShort: $("isShort").checked,
+      views: 0, likes: 0, createdAt: firebase.database.ServerValue.TIMESTAMP
+    });
+    $("videoTitle").value = ""; $("videoUrl").value = ""; $("videoDescription").value = ""; $("isShort").checked = false; previewInfo = null;
+    $("previewArea").className = "notice"; $("previewArea").textContent = "Post ho gaya. Playback original platform par depend karta hai.";
+    setFilter("all"); showFeed(); renderFeed();
+  }catch(e){ alert("Publish fail: "+e.message); }
+  finally{ btn.disabled = false; btn.textContent = "Video post karein"; }
+});
+
+/* ---------- Watch (same screen) ---------- */
+function openWatch(key){
+  const p = postsCache[key]; if (!p) return;
+  if (p.isShort){ openShorts(key); return; }
+  closeShorts();
+  currentWatch = key;
+  $("feedView").classList.add("hidden");
+  $("watchView").classList.remove("hidden");
+  window.scrollTo(0,0);
+  renderEmbed(getEmbedInfo(p.url||""), $("playerBox"), false);
+  recordView(key);
+  $("wTitle").textContent = p.title || "Untitled";
+  paintAvatar($("wAvatar"), p.uid, p.authorName);
+  $("wCreator").textContent = p.authorName || "Creator";
+  $("wMeta").textContent = fmtCount(p.views,"view") + " • " + timeAgo(p.createdAt);
+  $("wDesc").textContent = p.description || "Koi feedback request nahi.";
+  $("wOpen").href = p.url || "#";
+  $("wDelete").classList.toggle("hidden", !(currentUser && p.uid === currentUser.uid));
+  $("wDelete").onclick = async () => { if (confirm("Ye post delete karein?")){ try{ await db.ref("creatorPosts/"+key).remove(); showFeed(); }catch(e){ alert(e.message); } } };
+  refreshLikeButtons(key);
+  if (currentUser) paintAvatar($("fbAvatar"), currentUser.uid, profile?.name);
+  $("fbText").value = ""; $("fbStatus").textContent = ""; $("fbList").innerHTML = "";
+  $("fbSend").onclick = async () => {
+    const message = $("fbText").value.trim();
+    if (!message) return alert("Pehle feedback likhein.");
+    if (!currentUser || !profile) return alert("Feedback ke liye pehle profile banayein.");
+    try{
+      await db.ref("creatorFeedback/"+key).push({fromUid:currentUser.uid, fromName:profile.name, toUid:p.uid, message, createdAt:firebase.database.ServerValue.TIMESTAMP});
+      $("fbText").value = ""; $("fbStatus").textContent = "Feedback creator tak pahunch gaya.";
+    }catch(e){ alert("Feedback nahi gaya: "+e.message); }
+  };
+  if (fbRef) fbRef.off();
+  fbRef = db.ref("creatorFeedback/"+key).limitToLast(50);
+  fbRef.on("value", snap => {
+    const items = Object.values(snap.val() || {}).sort((a,b) => (b.createdAt||0) - (a.createdAt||0));
+    const box = $("fbList"); box.innerHTML = "";
+    items.forEach(f => {
+      const name = f.fromName || shortId(f.fromUid);
+      const d = document.createElement("div"); d.className = "fb-item";
+      d.innerHTML = '<div class="avatar" style="width:30px;height:30px;font-size:12px"></div><div><strong>'+safeText(name)+'</strong> <span class="small">'+safeText(timeAgo(f.createdAt))+'</span><div>'+safeText(f.message)+'</div></div>';
+      paintAvatar(d.querySelector(".avatar"), f.fromUid, name); box.appendChild(d);
+    });
+  }, () => {});
+  const up = $("upNext"); up.innerHTML = "";
+  sortedEntries().filter(([k,q]) => k !== key && !q.isShort).slice(0,12).forEach(([k,q]) => {
+    const qi = getEmbedInfo(q.url||"");
+    const d = document.createElement("div"); d.className = "up-item";
+    d.innerHTML = '<div class="thumb">'+thumbInner(q, qi)+'</div><div style="min-width:0"><div class="card-title">'+safeText(q.title||"Untitled")+'</div><div class="card-meta">'+safeText(q.authorName||"Creator")+'<br>'+safeText(fmtCount(q.views,"view"))+'</div></div>';
+    d.addEventListener("click", () => openWatch(k)); up.appendChild(d);
+  });
+}
+
+/* ---------- Shorts full-screen (swipe; auto-play visible one) ---------- */
+function openShorts(startKey){
+  const entries = shortsEntries(); if (!entries.length) return;
+  const ov = $("shortsOverlay"); ov.innerHTML = "";
+  entries.forEach(([k,p]) => {
+    const info = getEmbedInfo(p.url || "");
+    const item = document.createElement("div"); item.className = "short-item"; item.dataset.key = k;
+    const box = document.createElement("div"); box.className = "short-embed";
+    box.dataset.info = JSON.stringify({type: info.type, id: info.id, url: info.url, error: info.error || null});
+    item.appendChild(box);
+    const meta = document.createElement("div"); meta.className = "short-meta";
+    meta.innerHTML = '<div class="t">'+safeText(p.title||"Short")+'</div><div class="small" style="color:#ddd">'+safeText(p.authorName||"Creator")+' • '+safeText(fmtCount(p.views,"view"))+'</div>';
+    item.appendChild(meta);
+    const side = document.createElement("div"); side.className = "short-side";
+    side.innerHTML = '<div><button data-like-for="'+safeText(k)+'">👍</button><span class="cnt">'+(p.likes||0)+'</span></div>'+
+                     '<div><button data-open>↗</button>Original</div>'+
+                     '<div><button data-fb>💬</button>Feedback</div>';
+    side.querySelector("[data-like-for]").addEventListener("click", e => { e.stopPropagation(); toggleLike(k); });
+    side.querySelector("[data-open]").addEventListener("click", e => { e.stopPropagation(); window.open(p.url, "_blank", "noopener"); });
+    side.querySelector("[data-fb]").addEventListener("click", e => { e.stopPropagation(); closeShorts(); openWatch(k); });
+    item.appendChild(side);
+    ov.appendChild(item);
+  });
+  ov.classList.remove("hidden"); $("shortsClose").classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+  if (shortsObserver) shortsObserver.disconnect();
+  shortsObserver = new IntersectionObserver(items => {
+    items.forEach(it => {
+      const item = it.target, box = item.querySelector(".short-embed");
+      const info = JSON.parse(box.dataset.info || "{}");
+      if (it.isIntersecting && it.intersectionRatio >= 0.6){
+        if (!box.querySelector("iframe") && !box.querySelector("blockquote") && !box.querySelector(".embed-note") && (info.type==="youtube"||info.type==="vimeo")){
+          renderEmbed({type:info.type, id:info.id, url:info.url}, box, true);
+        } else if (!box.firstChild){ renderEmbed({type:info.type, id:info.id, url:info.url, error:info.error}, box, false); }
+        recordView(item.dataset.key);
+      } else if (!it.isIntersecting && box.querySelector("iframe")){
+        box.innerHTML = "";
+      }
+    });
+  }, {root: ov, threshold: [0, 0.6]});
+  ov.querySelectorAll(".short-item").forEach(i => shortsObserver.observe(i));
+  const target = ov.querySelector('[data-key="'+startKey+'"]'); if (target) target.scrollIntoView({block:"start"});
+}
+function closeShorts(){
+  const ov = $("shortsOverlay"); if (ov.classList.contains("hidden")) return;
+  if (shortsObserver){ shortsObserver.disconnect(); shortsObserver = null; }
+  ov.innerHTML = ""; ov.classList.add("hidden"); $("shortsClose").classList.add("hidden");
+  document.body.style.overflow = "";
+}
+$("shortsClose").addEventListener("click", closeShorts);
+
+/* ---------- Start ---------- */
+async function start(){
+  applySettings();
+  try{
+    firebase.initializeApp(firebaseConfig); auth = firebase.auth(); db = firebase.database();
+    await auth.signInAnonymously();
+    currentUser = auth.currentUser;
+    paintAvatar($("meAvatar"), currentUser.uid);
+    loadProfile(); loadPosts(); loadMyLikes(); loadChat();
+  }catch(e){
+    $("postList").innerHTML = '<div class="empty">Firebase connect nahi hua: '+safeText(e.message)+'<br>Anonymous Authentication on karein aur Realtime Database rules set karein.</div>';
+    $("chatMessages").innerHTML = '<div class="empty">Chat connect nahi hua.</div>';
+  }
+}
+start();
+</script>
 </body>
-  </html>
+</html>
