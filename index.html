@@ -364,8 +364,8 @@ textarea{min-height:80px;resize:vertical}
       <div id="userBio" style="margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere"></div>
       <div style="display:flex;gap:8px;margin:12px 0">
         <div style="flex:1;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="userPostsN">0</strong><div class="small">Videos</div></div>
-        <div style="flex:1;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="userFollowersN">0</strong><div class="small">Followers</div></div>
-        <div style="flex:1;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="userFollowingN">0</strong><div class="small">Following</div></div>
+        <div style="flex:1;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="userFollowersN" data-list="followers" style="cursor:pointer;color:var(--blue)">0</strong><div class="small">Followers</div></div>
+        <div style="flex:1;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="userFollowingN" data-list="following" style="cursor:pointer;color:var(--blue)">0</strong><div class="small">Following</div></div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gray hidden" id="userEditBtn">Profile edit karein</button><button class="btn blue hidden" id="userFollowBtn">Follow</button></div>
       <h3 style="margin:18px 0 8px;font-size:15px">Videos</h3>
@@ -459,6 +459,11 @@ textarea{min-height:80px;resize:vertical}
   <button class="menu-btn" data-legal="terms"><span class="mi">📄</span><span>Terms &amp; Conditions</span></button>
   <button class="menu-btn" data-legal="privacy"><span class="mi">🔒</span><span>Privacy Policy</span></button>
   <button class="menu-btn" id="mLogout"><span class="mi">⏻</span><span>Logout</span></button>
+</div></div>
+<div id="listSheet" class="sheet-bg hidden"><div class="sheet" style="max-width:520px;height:80vh;display:flex;flex-direction:column">
+  <h2><span id="listTitle"></span> <button class="icon-btn" data-close>✕</button></h2>
+  <input id="listSearch" placeholder="Search" style="width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;outline:0;margin-bottom:8px">
+  <div id="listBody" style="overflow-y:auto;flex:1"></div>
 </div></div>
 <div id="editSheet" class="sheet-bg hidden"><div class="sheet">
   <h2>Profile edit <button class="icon-btn" data-close>✕</button></h2>
@@ -1392,6 +1397,7 @@ async function openProfile(uid){
   if (!uid) return;
   const isMe = uid === me;
   showPage("user");
+  viewUid = uid;
   $("userMenuBtn").classList.toggle("hidden", !isMe);
   $("userEditBtn").classList.toggle("hidden", !isMe);
   $("userFollowBtn").classList.toggle("hidden", isMe);
@@ -1446,6 +1452,56 @@ document.addEventListener("click", e => {
   const u = e.target.closest("[data-uid]");
   if (u){ e.stopPropagation(); e.preventDefault(); openProfile(u.dataset.uid); }
 }, true);
+
+/* Followers and following lists (Instagram style) */
+let viewUid = "", listKind = "", listUid = "", listIds = [], listUsers = {};
+async function openList(kind, uid){
+  if (!uid) return;
+  listKind = kind; listUid = uid;
+  $("listTitle").textContent = kind === "followers" ? "Followers" : "Following";
+  $("listSearch").value = "";
+  $("listSheet").classList.remove("hidden");
+  $("listBody").innerHTML = '<div class="empty">Loading…</div>';
+  try{
+    const snap = await db.ref((kind === "followers" ? "followers/" : "follows/") + uid).once("value");
+    listIds = Object.keys(snap.val() || {});
+    await Promise.all(listIds.map(async id => {
+      if (!listUsers[id]){ const s = await db.ref("users/"+id).once("value"); listUsers[id] = s.val() || {}; }
+    }));
+  }catch(e){ listIds = []; }
+  renderListRows();
+}
+function renderListRows(){
+  const q = $("listSearch").value.trim().toLowerCase();
+  const body = $("listBody"); body.innerHTML = "";
+  const rows = listIds.filter(id => {
+    const u = listUsers[id] || {};
+    return !q || ((u.handle||"") + " " + (u.name||"")).toLowerCase().includes(q);
+  });
+  if (!rows.length){ body.innerHTML = '<div class="empty">'+(listIds.length ? "Koi match nahi mila." : "Abhi koi nahi.")+'</div>'; return; }
+  rows.forEach(id => {
+    const u = listUsers[id] || {};
+    const handle = u.handle || "user";
+    const r = document.createElement("div"); r.className = "row";
+    r.innerHTML = '<div class="avatar" style="width:44px;height:44px"></div><div class="grow" data-open style="cursor:pointer;min-width:0"><strong>@'+esc(handle)+'</strong><div class="small">'+esc(u.name||"")+'</div></div>';
+    paintAvatar(r.querySelector(".avatar"), id, handle);
+    r.querySelector("[data-open]").addEventListener("click", () => { $("listSheet").classList.add("hidden"); openProfile(id); });
+    if (id !== me){
+      const iFollow = followingSet.has(id), theyFollow = followersSet.has(id);
+      const b = document.createElement("button");
+      b.className = "btn sm " + (iFollow ? "gray" : "blue");
+      b.textContent = iFollow ? "Following" : (theyFollow ? "Follow back" : "Follow");
+      b.addEventListener("click", async () => { await toggleFollow(id); renderListRows(); });
+      r.appendChild(b);
+    }
+    body.appendChild(r);
+  });
+}
+$("listSearch").addEventListener("input", renderListRows);
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-list]");
+  if (s) openList(s.dataset.list, viewUid);
+});
 
 /* Start */
 applySettings();
