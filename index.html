@@ -1426,6 +1426,8 @@ async function openProfile(uid){
   fb.className = "btn " + (iFollow ? "gray" : "blue");
   fb.onclick = async () => { await toggleFollow(uid); openProfile(uid); };
   $("userEditBtn").onclick = () => openEdit();
+  $("userFollowersN").onclick = () => openList("followers", uid);
+  $("userFollowingN").onclick = () => openList("following", uid);
 }
 function openEdit(){
   $("eName").value = myName;
