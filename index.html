@@ -169,6 +169,7 @@ textarea{min-height:80px;resize:vertical}
 .message{display:flex;gap:8px;margin:8px 0;overflow-wrap:anywhere}.message .bubble{max-width:82%}
 
 .footer-note{text-align:center;font-size:12px;color:var(--muted);padding:20px 0}
+[data-uid]{cursor:pointer}
 .footer-note a{color:var(--blue)}
 .bottomnav{display:none;position:fixed;bottom:0;left:0;right:0;height:56px;background:var(--bg);border-top:1px solid var(--line);z-index:50;justify-content:space-around;padding-bottom:env(safe-area-inset-bottom)}
 .bottomnav button{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;gap:2px;flex:1}
@@ -354,7 +355,23 @@ textarea{min-height:80px;resize:vertical}
       </div>
     </div></section>
 
-    <section id="watchPage" class="hidden">
+    <section id="userPage" class="hidden"><div class="page"><div class="panel">
+      <div style="display:flex;justify-content:flex-end"><button class="icon-btn hidden" id="userMenuBtn" aria-label="Menu">☰</button></div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <div class="avatar" id="userAvatar" style="width:84px;height:84px;font-size:34px"></div>
+        <div style="min-width:0"><h2 id="userName" style="margin:0;font-size:20px;overflow-wrap:anywhere"></h2><div class="small" id="userHandle"></div></div>
+      </div>
+      <div id="userBio" style="margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere"></div>
+      <div style="display:flex;gap:8px;margin:12px 0">
+        <div style="flex:1;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="userPostsN">0</strong><div class="small">Videos</div></div>
+        <div style="flex:1;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="userFollowersN">0</strong><div class="small">Followers</div></div>
+        <div style="flex:1;background:var(--bg2);border-radius:10px;padding:10px;text-align:center"><strong id="userFollowingN">0</strong><div class="small">Following</div></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gray hidden" id="userEditBtn">Profile edit karein</button><button class="btn blue hidden" id="userFollowBtn">Follow</button></div>
+      <h3 style="margin:18px 0 8px;font-size:15px">Videos</h3>
+      <div id="userGrid" class="grid"></div>
+    </div></div></section>
+<section id="watchPage" class="hidden">
       <div class="watch">
         <div>
           <div class="player-wrap" id="playerWrap"><div class="player" id="playerBox"></div><div id="adInline" class="ad-inline hidden"><div class="ad-label">ADVERTISEMENT</div><div class="ad-box" id="adInlineBox"></div><button class="btn" id="adInlineSkip" disabled>Skip in 5</button></div></div>
@@ -435,6 +452,21 @@ textarea{min-height:80px;resize:vertical}
   </div>
 </div>
 
+<div id="menuSheet" class="sheet-bg hidden"><div class="sheet">
+  <h2>Menu <button class="icon-btn" data-close>✕</button></h2>
+  <button class="menu-btn" id="mEdit"><span class="mi">✎</span><span>Profile edit karein</span></button>
+  <button class="menu-btn" id="mSettings"><span class="mi">⚙</span><span>Settings</span></button>
+  <button class="menu-btn" data-legal="terms"><span class="mi">📄</span><span>Terms &amp; Conditions</span></button>
+  <button class="menu-btn" data-legal="privacy"><span class="mi">🔒</span><span>Privacy Policy</span></button>
+  <button class="menu-btn" id="mLogout"><span class="mi">⏻</span><span>Logout</span></button>
+</div></div>
+<div id="editSheet" class="sheet-bg hidden"><div class="sheet">
+  <h2>Profile edit <button class="icon-btn" data-close>✕</button></h2>
+  <div class="field"><label for="eName">Naam</label><input id="eName" maxlength="30"></div>
+  <div class="field"><label for="eBio">Bio</label><textarea id="eBio" maxlength="160"></textarea></div>
+  <div class="small">Handle badla nahi ja sakta.</div>
+  <button class="btn blue" id="eSave" style="margin-top:10px;width:100%">Save</button>
+</div></div>
 <!-- Terms and privacy -->
 <div id="legalSheet" class="sheet-bg hidden">
   <div class="sheet" style="max-width:640px">
@@ -649,9 +681,10 @@ function renderAll(){
 }
 
 /* Navigation */
-const PAGES = ["home","shorts-list","games","friends","profile","watch","submit"];
-const pageEl = name => $(name === "shorts-list" ? "shortsListPage" : name + "Page");
+const PAGES = ["home","shorts-list","games","friends","settings","user","watch","submit"];
+const pageEl = name => $(name === "shorts-list" ? "shortsListPage" : name === "settings" ? "profilePage" : name === "user" ? "userPage" : name + "Page");
 function showPage(name){
+  if (name === "profile"){ openProfile(me); return; }
   closeFeed();
   PAGES.forEach(p => pageEl(p).classList.toggle("hidden", p !== name));
   if (name !== "watch"){ stopPlayer(); if (fbRef){ fbRef.off(); fbRef = null; } currentWatch = null; }
@@ -660,7 +693,7 @@ function showPage(name){
     const k = b.dataset.filter === "shorts" ? "shorts" : b.dataset.filter === "mine" ? "mine" : b.dataset.go === "home" ? "home" : b.dataset.go;
     b.classList.toggle("active", k === key);
   });
-  if (name === "profile") renderProfile();
+  if (name === "settings") renderProfile();
   if (name === "friends") renderFriendList();
   window.scrollTo(0,0);
 }
@@ -958,7 +991,7 @@ function makeCard(key, p){
   const info = getEmbedInfo(p.url || "");
   const c = document.createElement("div"); c.className = "card";
   c.innerHTML = '<div class="thumb">'+thumbInner(p, info)+(isBoosted(p)?'<span class="boost-tag">🚀 Boost</span>':'')+'</div>'+
-    '<div class="card-info"><div class="avatar" style="width:32px;height:32px;font-size:12px"></div><div style="min-width:0"><div class="card-title">'+esc(p.title||"Untitled")+'</div><div class="card-meta">@'+esc(authorOf(p))+'<br>'+esc(fmtCount(p.views,"view"))+' • '+esc(timeAgo(p.createdAt))+'</div></div></div>';
+    '<div class="card-info"><div class="avatar" style="width:32px;height:32px;font-size:12px"></div><div style="min-width:0"><div class="card-title">'+esc(p.title||"Untitled")+'</div><div class="card-meta" data-uid="'+esc(p.uid)+'">@'+esc(authorOf(p))+'<br>'+esc(fmtCount(p.views,"view"))+' • '+esc(timeAgo(p.createdAt))+'</div></div></div>';
   paintAvatar(c.querySelector(".avatar"), p.uid, authorOf(p));
   c.addEventListener("click", () => openWatch(key));
   return c;
@@ -1071,7 +1104,7 @@ function openFeed(startKey, mode){
     const box = document.createElement("div"); box.className = "feed-embed"; box.dataset.info = JSON.stringify(info);
     item.appendChild(box);
     const meta = document.createElement("div"); meta.className = "feed-meta";
-    meta.innerHTML = '<div class="t">'+esc(p.title||"Video")+'</div><div class="small" style="color:#ddd">@'+esc(authorOf(p))+' • '+esc(fmtCount(p.views,"view"))+'</div>';
+    meta.innerHTML = '<div class="t">'+esc(p.title||"Video")+'</div><div class="small" data-uid="'+esc(p.uid)+'" style="color:#ddd">@'+esc(authorOf(p))+' • '+esc(fmtCount(p.views,"view"))+'</div>';
     item.appendChild(meta);
     item.appendChild(feedSide(k, p));
     ov.appendChild(item);
@@ -1130,7 +1163,7 @@ function openWatch(key){
   recordView(key);
   $("wTitle").textContent = p.title || "Untitled video";
   paintAvatar($("wAvatar"), p.uid, authorOf(p));
-  $("wCreator").textContent = "@" + authorOf(p);
+  $("wCreator").textContent = "@" + authorOf(p); $("wCreator").dataset.uid = p.uid; $("wAvatar").dataset.uid = p.uid;
   $("wDate").textContent = new Date(p.createdAt || Date.now()).toLocaleString() + " • " + timeAgo(p.createdAt);
   $("wDesc").textContent = cleanDesc(p.description) || "Koi feedback request nahi.";
   paintWatchControls(key);
@@ -1295,7 +1328,7 @@ function applySettings(){
   $(id).addEventListener("click", () => { settings[k] = !settings[k]; saveSettings(); applySettings(); renderHome(); }));
 function listHandles(ids, el){
   el.innerHTML = ids.length ? "" : "Abhi koi nahi.";
-  ids.forEach(uid => { const s = document.createElement("span"); s.style.cssText = "display:inline-block;background:var(--bg2);border-radius:12px;padding:4px 10px;margin:3px"; s.textContent = "@" + (getHandle(uid) || "…"); el.appendChild(s); });
+  ids.forEach(uid => { const s = document.createElement("span"); s.style.cssText = "display:inline-block;background:var(--bg2);border-radius:12px;padding:4px 10px;margin:3px"; s.dataset.uid = uid; s.textContent = "@" + (getHandle(uid) || "…"); el.appendChild(s); });
 }
 async function renderProfile(){
   if (!me) return;
@@ -1317,7 +1350,7 @@ async function renderProfile(){
 
 /* Terms, privacy, and the real user count */
 const LEGAL = {
-  terms: '<p><b>Last updated:</b> [date]</p>' +
+  terms: '<p><b>Last updated:</b> 18 December 2026</p>' +
     '<h3>1. Service</h3><p>CreatorTube ek video share aur feedback platform hai. Aap sirf wahi link share karein jinka adhikar aapke paas hai.</p>' +
     '<h3>2. Account</h3><p>Handle, naam aur email se account banta hai. Password ki suraksha ki zimmedari aapki hai. Ek insaan ek se zyada fake account na banaye.</p>' +
     '<h3>3. Content</h3><p>Aap jo link share karte hain uski zimmedari aapki hai. Copyright todna, nafrat failana, hinsa, nudity, fraud, ya kisi ki privacy ka ulanghan allowed nahi hai.</p>' +
@@ -1327,8 +1360,8 @@ const LEGAL = {
     '<h3>7. Ads</h3><p>Site par third-party ads dikh sakte hain. Fake clicks allowed nahi hain.</p>' +
     '<h3>8. Koi guarantee nahi</h3><p>Service "jaisi hai" aadhar par di jaati hai. Video chalega ya nahi, ye us platform ki settings par depend karta hai.</p>' +
     '<h3>9. Liability</h3><p>Kisi bhi nuksan ke liye CreatorTube jimmedar nahi hoga, jahan kanoon anumati de.</p>' +
-    '<h3>10. Contact</h3><p>[aapka support email yahan likhein]</p>',
-  privacy: '<p><b>Last updated:</b> [date]</p>' +
+    '<h3>10. Contact</h3><p>supportnoteshub@gmail.com</p>',
+  privacy: '<p><b>Last updated:</b> 18 December 2026</p>' +
     '<h3>1. Hum kya data lete hain</h3><p>Handle, naam, email, password (encrypted form mein, Firebase Authentication dwara), aapke post kiye links, likes, supports, follows, reports, aur chat messages.</p>' +
     '<h3>2. Email ki visibility</h3><p>Handle se login karne ke liye email database ke <b>handles</b> hisse mein save hota hai, jo technically padha ja sakta hai. Agar aap ye nahi chahte to email se login karein aur bataiye, hum ise badal sakte hain.</p>' +
     '<h3>3. Anonymous data</h3><p>Chat aur feedback mein aapka handle dikhta hai. Profile ke baaki data (follow, support) doosre users ko dikh sakte hain.</p>' +
@@ -1336,11 +1369,11 @@ const LEGAL = {
     '<h3>5. Hosting</h3><p>Data Google Firebase par store hota hai.</p>' +
     '<h3>6. Aapke adhikar</h3><p>Aap apna data dekh sakte hain, aur account hatane ki request kar sakte hain. Request ke liye support email par likhein.</p>' +
     '<h3>7. Umar</h3><p>Ye service 18 saal ya usse zyada umar ke logon ke liye hai.</p>' +
-    '<h3>8. Contact</h3><p>[aapka support email yahan likhein]</p>'
+    '<h3>8. Contact</h3><p>supportnoteshub@gmail.com</p>'
 };
 function showLegal(kind){
   $("legalTitle").textContent = kind === "terms" ? "Terms & Conditions" : "Privacy Policy";
-  $("legalBody").innerHTML = LEGAL[kind] + '<p class="small" style="margin-top:14px">Ye draft hai. Final karne se pehle kisi vakil se review karwayein.</p>';
+  $("legalBody").innerHTML = LEGAL[kind];
   $("legalSheet").classList.remove("hidden");
 }
 document.addEventListener("click", e => {
@@ -1353,6 +1386,66 @@ db.ref("users").on("value", s => {
   const n = Object.keys(s.val() || {}).length;
   document.querySelectorAll(".userCountTxt").forEach(el => el.textContent = n);
 }, () => {});
+
+/* Public profiles, edit profile, menu */
+async function openProfile(uid){
+  if (!uid) return;
+  const isMe = uid === me;
+  showPage("user");
+  $("userMenuBtn").classList.toggle("hidden", !isMe);
+  $("userEditBtn").classList.toggle("hidden", !isMe);
+  $("userFollowBtn").classList.toggle("hidden", isMe);
+  let u = {};
+  try{ u = (await db.ref("users/"+uid).once("value")).val() || {}; }catch(e){}
+  const handle = u.handle || getHandle(uid) || "user";
+  $("userName").textContent = isMe ? myName : (u.name || handle);
+  $("userHandle").textContent = "@" + handle;
+  $("userBio").textContent = u.bio || "";
+  paintAvatar($("userAvatar"), uid, handle);
+  let fol = {}, fing = {};
+  try{
+    fol = (await db.ref("followers/"+uid).once("value")).val() || {};
+    fing = (await db.ref("follows/"+uid).once("value")).val() || {};
+  }catch(e){}
+  $("userFollowersN").textContent = Object.keys(fol).length;
+  $("userFollowingN").textContent = Object.keys(fing).length;
+  const mine = Object.entries(postsCache).filter(([k,p]) => p.uid === uid).sort(byBoostThenNew);
+  $("userPostsN").textContent = mine.length;
+  const g = $("userGrid"); g.innerHTML = "";
+  if (!mine.length){ g.innerHTML = '<div class="empty">Abhi koi video nahi.</div>'; }
+  else { mine.forEach(([k,p]) => g.appendChild(makeCard(k,p))); }
+  const fb = $("userFollowBtn");
+  const iFollow = followingSet.has(uid), theyFollow = followersSet.has(uid);
+  fb.textContent = iFollow ? "Following" : (theyFollow ? "Follow back" : "Follow");
+  fb.className = "btn " + (iFollow ? "gray" : "blue");
+  fb.onclick = async () => { await toggleFollow(uid); openProfile(uid); };
+  $("userEditBtn").onclick = () => openEdit();
+}
+function openEdit(){
+  $("eName").value = myName;
+  $("eBio").value = "";
+  db.ref("users/"+me+"/bio").once("value").then(s => { $("eBio").value = s.val() || ""; });
+  $("editSheet").classList.remove("hidden");
+}
+$("eSave").addEventListener("click", async () => {
+  const name = $("eName").value.trim(), bio = $("eBio").value.trim();
+  if (!name) return alert("Naam dalein.");
+  try{
+    await db.ref("users/"+me).update({name, bio});
+    myName = name; paintMe();
+    $("editSheet").classList.add("hidden");
+    openProfile(me);
+  }catch(e){ alert("Save nahi hua: " + e.message); }
+});
+$("userMenuBtn").addEventListener("click", () => $("menuSheet").classList.remove("hidden"));
+$("mEdit").addEventListener("click", () => { $("menuSheet").classList.add("hidden"); openEdit(); });
+$("mSettings").addEventListener("click", () => { $("menuSheet").classList.add("hidden"); showPage("settings"); });
+$("mLogout").addEventListener("click", async () => { $("menuSheet").classList.add("hidden"); await auth.signOut(); });
+/* Clicking any name or handle opens that person's profile (capture phase, so the card does not also open) */
+document.addEventListener("click", e => {
+  const u = e.target.closest("[data-uid]");
+  if (u){ e.stopPropagation(); e.preventDefault(); openProfile(u.dataset.uid); }
+}, true);
 
 /* Start */
 applySettings();
