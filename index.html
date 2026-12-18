@@ -351,6 +351,8 @@ textarea{min-height:80px;resize:vertical}
         <div class="setting"><div><strong>Autoplay</strong></div><div class="switch" id="setAutoplay" role="switch"></div></div>
         <div class="setting" style="border:0"><div><strong>Pinned game dikhayein</strong></div><div class="switch" id="setPinned" role="switch"></div></div>
         <div class="footer-note" style="padding:14px 0 0">Total registered users: <b class="userCountTxt">…</b><br><a href="#" data-legal="terms">Terms &amp; Conditions</a> • <a href="#" data-legal="privacy">Privacy Policy</a></div>
+        <button class="btn gray" id="pwOpen" style="width:100%;margin-top:12px">Password badlein</button>
+        <button class="btn gray" id="helpOpen" style="width:100%;margin-top:8px">Help &amp; Support</button>
         <button class="btn red" id="logoutBtn" style="width:100%;margin-top:12px">Logout</button>
       </div>
     </div></section>
@@ -458,7 +460,34 @@ textarea{min-height:80px;resize:vertical}
   <button class="menu-btn" id="mSettings"><span class="mi">⚙</span><span>Settings</span></button>
   <button class="menu-btn" data-legal="terms"><span class="mi">📄</span><span>Terms &amp; Conditions</span></button>
   <button class="menu-btn" data-legal="privacy"><span class="mi">🔒</span><span>Privacy Policy</span></button>
+  <button class="menu-btn" id="mHelp"><span class="mi">❓</span><span>Help &amp; Support</span></button>
   <button class="menu-btn" id="mLogout"><span class="mi">⏻</span><span>Logout</span></button>
+</div></div>
+<div id="helpSheet" class="sheet-bg hidden"><div class="sheet" style="max-width:600px">
+  <h2>Help &amp; Support <button class="icon-btn" data-close>✕</button></h2>
+  <div class="small" style="margin-bottom:10px">Support email: <b>supportnoteshub@gmail.com</b></div>
+  <div style="font-size:13px;line-height:1.6">
+    <p><b>Account kaise banayein?</b><br>Login screen par "Account banayein" par click karein, handle, naam, email aur password dalein.</p>
+    <p><b>Login kaise karein?</b><br>Handle ya email aur password dalein.</p>
+    <p><b>Password bhool gaye?</b><br>Login screen par "Password bhool gaye?" dabayein. Email par reset link aayega.</p>
+    <p><b>Password kaise badlein?</b><br>Profile → Settings → Password badlein. Purana password aur naya password dalein.</p>
+    <p><b>Video kaise upload karein?</b><br>＋ button → Short ya Long upload. Video ka link dalein.</p>
+    <p><b>Friend kaise banayein?</b><br>Kisi ko follow karein. Wo aapko follow back kare to wo friend ban jayega.</p>
+    <p><b>Video report kaise karein?</b><br>Video par ⚠ Report par click karein.</p>
+  </div>
+  <h3 style="margin:14px 0 6px;font-size:15px">Hamse sampark karein</h3>
+  <div class="field"><label for="tSubject">Subject</label><input id="tSubject" maxlength="100" placeholder="Problem kya hai?"></div>
+  <div class="field"><label for="tMsg">Message</label><textarea id="tMsg" maxlength="1000" placeholder="Detail mein likhein"></textarea></div>
+  <button class="btn blue" id="ticketSend" style="width:100%">Message bhejein</button>
+  <div class="msg" id="tMsgOut"></div>
+</div></div>
+<div id="pwSheet" class="sheet-bg hidden"><div class="sheet" style="max-width:480px">
+  <h2>Password badlein <button class="icon-btn" data-close>✕</button></h2>
+  <div class="field"><label for="pwOld">Purana password</label><input id="pwOld" type="password" autocomplete="current-password"></div>
+  <div class="field"><label for="pwNew">Naya password (kam se kam 6 characters)</label><input id="pwNew" type="password" autocomplete="new-password"></div>
+  <div class="field"><label for="pwNew2">Naya password dobara likhein</label><input id="pwNew2" type="password" autocomplete="new-password"></div>
+  <button class="btn blue" id="pwSave" style="width:100%">Password badlein</button>
+  <div class="msg" id="pwMsg"></div>
 </div></div>
 <div id="listSheet" class="sheet-bg hidden"><div class="sheet" style="max-width:520px;height:80vh;display:flex;flex-direction:column">
   <h2><span id="listTitle"></span> <button class="icon-btn" data-close>✕</button></h2>
@@ -1454,6 +1483,43 @@ document.addEventListener("click", e => {
   const u = e.target.closest("[data-uid]");
   if (u){ e.stopPropagation(); e.preventDefault(); openProfile(u.dataset.uid); }
 }, true);
+
+/* Help, support tickets, password change */
+$("mHelp").addEventListener("click", () => { $("menuSheet").classList.add("hidden"); $("helpSheet").classList.remove("hidden"); });
+$("helpOpen").addEventListener("click", () => $("helpSheet").classList.remove("hidden"));
+$("pwOpen").addEventListener("click", () => {
+  $("pwOld").value = ""; $("pwNew").value = ""; $("pwNew2").value = ""; $("pwMsg").textContent = "";
+  $("pwSheet").classList.remove("hidden");
+});
+$("pwSave").addEventListener("click", async () => {
+  const o = $("pwOld").value, n = $("pwNew").value, n2 = $("pwNew2").value;
+  if (!o || !n) return $("pwMsg").textContent = "Dono password dalein.";
+  if (n.length < 6) return $("pwMsg").textContent = "Naya password kam se kam 6 characters ka ho.";
+  if (n !== n2) return $("pwMsg").textContent = "Naya password dono jagah same nahi hai.";
+  if (n === o) return $("pwMsg").textContent = "Naya password purane se alag hona chahiye.";
+  $("pwMsg").textContent = "Badla ja raha hai…";
+  try{
+    const u = auth.currentUser;
+    const cred = firebase.auth.EmailAuthProvider.credential(u.email, o);
+    await u.reauthenticateWithCredential(cred);
+    await u.updatePassword(n);
+    $("pwOld").value = ""; $("pwNew").value = ""; $("pwNew2").value = "";
+    $("pwMsg").textContent = "Password badal gaya.";
+  }catch(e){
+    const c = (e && e.code) || "";
+    $("pwMsg").textContent = (c.includes("wrong-password") || c.includes("invalid-credential")) ? "Purana password galat hai." : "Password nahi badla: " + (e.message || c);
+  }
+});
+$("ticketSend").addEventListener("click", async () => {
+  const subject = $("tSubject").value.trim(), message = $("tMsg").value.trim();
+  if (!subject || !message) return $("tMsgOut").textContent = "Subject aur message dono likhein.";
+  if (!me) return;
+  try{
+    await db.ref("supportTickets").push({uid:me, handle:myHandle, email:myEmail, subject, message, createdAt:firebase.database.ServerValue.TIMESTAMP});
+    $("tSubject").value = ""; $("tMsg").value = "";
+    $("tMsgOut").textContent = "Message bhej diya gaya. Hum jaldi jawab denge.";
+  }catch(e){ $("tMsgOut").textContent = "Nahi bhej paye: " + e.message; }
+});
 
 /* Followers and following lists (Instagram style) */
 let viewUid = "", listKind = "", listUid = "", listIds = [], listUsers = {};
