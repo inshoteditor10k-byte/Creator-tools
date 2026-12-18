@@ -168,6 +168,26 @@ textarea{min-height:80px;resize:vertical}
 .chat-box{height:50vh;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin:10px 0}
 .message{display:flex;gap:8px;margin:8px 0;overflow-wrap:anywhere}.message .bubble{max-width:82%}
 
+.chBanner{height:160px;background:linear-gradient(135deg,#1b2a4a,#3a1c4a) center/cover no-repeat;position:relative}
+.chBannerTop{display:flex;justify-content:space-between;align-items:center;padding:10px}
+.chHead{padding:0 16px;position:relative}
+.chAvatar{width:110px;height:110px;border-radius:50%;font-size:40px;border:4px solid var(--bg);margin-top:-55px;background-size:cover;background-position:center}
+.chName{font-size:22px;font-weight:700;margin-top:10px;overflow-wrap:anywhere}
+.chHandle{color:var(--muted);font-size:14px}
+.chStats{margin:6px 0;font-size:14px}
+.chStats [data-list]{cursor:pointer;font-weight:700}
+.chStats .dot{color:var(--muted);margin:0 4px}
+.chBio{white-space:pre-wrap;margin:8px 0;font-size:14px;overflow-wrap:anywhere}
+.chBtns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chTabs{display:flex;gap:18px;border-bottom:1px solid var(--line);padding:0 16px;margin-top:10px}
+.chTabs button{padding:12px 4px;font-weight:600;color:var(--muted);border-bottom:3px solid transparent}
+.chTabs button.active{color:var(--text);border-bottom-color:var(--accent)}
+.chSort{display:flex;gap:8px;padding:12px 16px;overflow-x:auto}
+.ulist{display:flex;flex-direction:column;gap:16px;padding:0 16px 40px}
+.ulist .card{display:flex;gap:12px;align-items:flex-start}
+.ulist .thumb{width:200px;flex:none}
+.ulist .card-info{margin-top:0;flex:1;min-width:0}
+@media(max-width:800px){.ulist .thumb{width:150px}.ulist .thumb{margin:0}}
 .footer-note{text-align:center;font-size:12px;color:var(--muted);padding:20px 0}
 [data-uid]{cursor:pointer}
 .footer-note a{color:var(--blue)}
@@ -373,6 +393,20 @@ textarea{min-height:80px;resize:vertical}
       <h3 style="margin:18px 0 8px;font-size:15px">Videos</h3>
       <div id="userGrid" class="grid"></div>
     </div></div></section>
+<section id="chPage" class="hidden"><div style="max-width:900px;margin:0 auto">
+  <div class="chBanner" id="chBanner"><div class="chBannerTop"><button class="icon-btn" id="chBack" aria-label="Back">←</button><div style="display:flex;gap:8px"><button class="icon-btn hidden" id="chSettingsBtn" aria-label="Settings">⚙</button><button class="icon-btn hidden" id="chMenuBtn" aria-label="Menu">☰</button></div></div></div>
+  <div class="chHead">
+    <div class="chAvatar avatar" id="chAvatar"></div>
+    <div class="chName" id="chName"></div>
+    <div class="chHandle" id="chHandle"></div>
+    <div class="chStats"><span data-list="followers" id="chFollowersN">0</span> followers <span class="dot">•</span> <span data-list="following" id="chFollowingN">0</span> following <span class="dot">•</span> <span id="chPostsN">0</span> videos</div>
+    <div class="chBio" id="chBio"></div>
+    <div class="chBtns"><button class="btn gray hidden" id="chEditBtn">✎ Channel edit</button><button class="btn blue hidden" id="chFollowBtn">Follow</button><button class="btn gray hidden" id="chMsgBtn">💬 Message</button></div>
+  </div>
+  <div class="chTabs"><button class="active" data-ctab="videos">Videos</button><button data-ctab="shorts">Shorts</button></div>
+  <div class="chSort"><button class="chip active" data-csort="latest">Latest</button><button class="chip" data-csort="popular">Popular</button><button class="chip" data-csort="oldest">Oldest</button></div>
+  <div id="chGrid" class="ulist"></div>
+</div></section>
 <section id="watchPage" class="hidden">
       <div class="watch">
         <div>
@@ -499,6 +533,8 @@ textarea{min-height:80px;resize:vertical}
   <h2>Profile edit <button class="icon-btn" data-close>✕</button></h2>
   <div class="field"><label for="eName">Naam</label><input id="eName" maxlength="30"></div>
   <div class="field"><label for="eBio">Bio</label><textarea id="eBio" maxlength="160"></textarea></div>
+  <div class="field"><label for="ePhoto">Profile photo ka link (https, optional)</label><input id="ePhoto" placeholder="https://..."></div>
+  <div class="field"><label for="eBanner">Banner photo ka link (https, optional)</label><input id="eBanner" placeholder="https://..."></div>
   <div class="small">Handle badla nahi ja sakta.</div>
   <button class="btn blue" id="eSave" style="margin-top:10px;width:100%">Save</button>
 </div></div>
@@ -712,12 +748,13 @@ function renderAll(){
   renderGamesShelf();
   if (!$("friendsPage").classList.contains("hidden")) renderFriendList();
   if (!$("profilePage").classList.contains("hidden")) renderProfile();
+  if (!$("chPage").classList.contains("hidden")) paintChannelGrid();
   if (currentWatch){ if (!postsCache[currentWatch]) showPage("home"); else paintWatchControls(currentWatch); }
 }
 
 /* Navigation */
 const PAGES = ["home","shorts-list","games","friends","settings","user","watch","submit"];
-const pageEl = name => $(name === "shorts-list" ? "shortsListPage" : name === "settings" ? "profilePage" : name === "user" ? "userPage" : name + "Page");
+const pageEl = name => $(name === "shorts-list" ? "shortsListPage" : name === "settings" ? "profilePage" : name === "user" ? "chPage" : name + "Page");
 function showPage(name){
   if (name === "profile"){ openProfile(me); return; }
   closeFeed();
@@ -1423,7 +1460,7 @@ db.ref("users").on("value", s => {
 }, () => {});
 
 /* Public profiles, edit profile, menu */
-async function openProfile(uid){
+async function openProfileOld(uid){
   if (!uid) return;
   const isMe = uid === me;
   showPage("user");
@@ -1464,6 +1501,7 @@ async function openProfile(uid){
 function openEdit(){
   $("eName").value = myName;
   $("eBio").value = "";
+  db.ref("users/"+me).once("value").then(s => { const v = s.val() || {}; $("ePhoto").value = v.photo || ""; $("eBanner").value = v.banner || ""; });
   db.ref("users/"+me+"/bio").once("value").then(s => { $("eBio").value = s.val() || ""; });
   $("editSheet").classList.remove("hidden");
 }
@@ -1471,7 +1509,7 @@ $("eSave").addEventListener("click", async () => {
   const name = $("eName").value.trim(), bio = $("eBio").value.trim();
   if (!name) return alert("Naam dalein.");
   try{
-    await db.ref("users/"+me).update({name, bio});
+    await db.ref("users/"+me).update({name, bio, photo: $("ePhoto").value.trim(), banner: $("eBanner").value.trim()});
     myName = name; paintMe();
     $("editSheet").classList.add("hidden");
     openProfile(me);
@@ -1556,33 +1594,4 @@ function renderListRows(){
   });
   if (!rows.length){ body.innerHTML = '<div class="empty">'+(listIds.length ? "Koi match nahi mila." : "Abhi koi nahi.")+'</div>'; return; }
   rows.forEach(id => {
-    const u = listUsers[id] || {};
-    const handle = u.handle || "user";
-    const r = document.createElement("div"); r.className = "row";
-    r.innerHTML = '<div class="avatar" style="width:44px;height:44px"></div><div class="grow" data-open style="cursor:pointer;min-width:0"><strong>@'+esc(handle)+'</strong><div class="small">'+esc(u.name||"")+'</div></div>';
-    paintAvatar(r.querySelector(".avatar"), id, handle);
-    r.querySelector("[data-open]").addEventListener("click", () => { $("listSheet").classList.add("hidden"); openProfile(id); });
-    if (id !== me){
-      const iFollow = followingSet.has(id), theyFollow = followersSet.has(id);
-      const b = document.createElement("button");
-      b.className = "btn sm " + (iFollow ? "gray" : "blue");
-      b.textContent = iFollow ? "Following" : (theyFollow ? "Follow back" : "Follow");
-      b.addEventListener("click", async () => { await toggleFollow(id); renderListRows(); });
-      r.appendChild(b);
-    }
-    body.appendChild(r);
-  });
-}
-$("listSearch").addEventListener("input", renderListRows);
-document.addEventListener("click", e => {
-  const s = e.target.closest("[data-list]");
-  if (s) openList(s.dataset.list, viewUid);
-});
-
-/* Start */
-applySettings();
-mountAd($("adTop"), 320, 50, AD_320x50);
-renderGamesShelf();
-</script>
-</body>
-</html>
+    const u = listUsers[i
