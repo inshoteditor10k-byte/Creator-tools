@@ -460,6 +460,7 @@ textarea{min-height:80px;resize:vertical}
   <button class="menu-btn" id="mSettings"><span class="mi">⚙</span><span>Settings</span></button>
   <button class="menu-btn" data-legal="terms"><span class="mi">📄</span><span>Terms &amp; Conditions</span></button>
   <button class="menu-btn" data-legal="privacy"><span class="mi">🔒</span><span>Privacy Policy</span></button>
+  <button class="menu-btn" id="mPw"><span class="mi">🔑</span><span>Password badlein</span></button>
   <button class="menu-btn" id="mHelp"><span class="mi">❓</span><span>Help &amp; Support</span></button>
   <button class="menu-btn" id="mLogout"><span class="mi">⏻</span><span>Logout</span></button>
 </div></div>
@@ -1487,6 +1488,11 @@ document.addEventListener("click", e => {
 }, true);
 
 /* Help, support tickets, password change */
+$("mPw").addEventListener("click", () => {
+  $("menuSheet").classList.add("hidden");
+  $("pwOld").value = ""; $("pwNew").value = ""; $("pwNew2").value = ""; $("pwMsg").textContent = "";
+  $("pwSheet").classList.remove("hidden");
+});
 $("mHelp").addEventListener("click", () => { $("menuSheet").classList.add("hidden"); $("helpSheet").classList.remove("hidden"); });
 $("helpOpen").addEventListener("click", () => $("helpSheet").classList.remove("hidden"));
 $("pwOpen").addEventListener("click", () => {
