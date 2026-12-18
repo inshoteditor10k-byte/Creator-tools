@@ -1594,4 +1594,105 @@ function renderListRows(){
   });
   if (!rows.length){ body.innerHTML = '<div class="empty">'+(listIds.length ? "Koi match nahi mila." : "Abhi koi nahi.")+'</div>'; return; }
   rows.forEach(id => {
-    const u = listUsers[i
+    const u = listUsers[id] || {};
+    const handle = u.handle || "user";
+    const r = document.createElement("div"); r.className = "row";
+    r.innerHTML = '<div class="avatar" style="width:44px;height:44px"></div><div class="grow" data-open style="cursor:pointer;min-width:0"><strong>@'+esc(handle)+'</strong><div class="small">'+esc(u.name||"")+'</div></div>';
+    paintAvatar(r.querySelector(".avatar"), id, handle);
+    r.querySelector("[data-open]").addEventListener("click", () => { $("listSheet").classList.add("hidden"); openProfile(id); });
+    if (id !== me){
+      const iFollow = followingSet.has(id), theyFollow = followersSet.has(id);
+      const b = document.createElement("button");
+      b.className = "btn sm " + (iFollow ? "gray" : "blue");
+      b.textContent = iFollow ? "Following" : (theyFollow ? "Follow back" : "Follow");
+      b.addEventListener("click", async () => { await toggleFollow(id); renderListRows(); });
+      r.appendChild(b);
+      if (isFriend(id)){
+        const m = document.createElement("button");
+        m.className = "btn sm gray"; m.textContent = "💬 Message";
+        m.addEventListener("click", () => { $("listSheet").classList.add("hidden"); messageUser(id); });
+        r.appendChild(m);
+      }
+    }
+    body.appendChild(r);
+  });
+}
+$("listSearch").addEventListener("input", renderListRows);
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-list]");
+  if (s) openList(s.dataset.list, viewUid);
+});
+
+/* Channel page (new profile layout) */
+let chUid = "", chTab = "videos", chSortMode = "latest";
+function messageUser(uid){
+  if (!isFriend(uid)) return alert("Message sirf friends ko bhej sakte hain (dono ek doosre ko follow karein).");
+  showPage("friends"); showFriendsTab("friends"); openDM(uid);
+}
+async function openProfile(uid){
+  if (!uid) return;
+  const isMe = uid === me;
+  viewUid = uid; chUid = uid;
+  showPage("user");
+  $("chMenuBtn").classList.toggle("hidden", !isMe);
+  $("chSettingsBtn").classList.toggle("hidden", !isMe);
+  $("chEditBtn").classList.toggle("hidden", !isMe);
+  $("chFollowBtn").classList.toggle("hidden", isMe);
+  $("chMsgBtn").classList.toggle("hidden", isMe || !isFriend(uid));
+  let u = {};
+  try{ u = (await db.ref("users/"+uid).once("value")).val() || {}; }catch(e){}
+  const handle = u.handle || getHandle(uid) || "user";
+  $("chName").textContent = isMe ? myName : (u.name || handle);
+  $("chHandle").textContent = "@" + handle;
+  $("chBio").textContent = u.bio || "";
+  const av = $("chAvatar");
+  if (u.photo && /^https:\/\//.test(u.photo)){ av.style.backgroundImage = "url(" + u.photo.replace(/[)"']/g, "") + ")"; av.textContent = ""; }
+  else { av.style.backgroundImage = ""; paintAvatar(av, uid, handle); }
+  $("chBanner").style.backgroundImage = (u.banner && /^https:\/\//.test(u.banner)) ? "url(" + u.banner.replace(/[)"']/g, "") + ")" : "";
+  let fol = {}, fing = {};
+  try{
+    fol = (await db.ref("followers/"+uid).once("value")).val() || {};
+    fing = (await db.ref("follows/"+uid).once("value")).val() || {};
+  }catch(e){}
+  $("chFollowersN").textContent = Object.keys(fol).length;
+  $("chFollowingN").textContent = Object.keys(fing).length;
+  const fb = $("chFollowBtn"), iF = followingSet.has(uid), tF = followersSet.has(uid);
+  fb.textContent = iF ? "Following" : (tF ? "Follow back" : "Follow");
+  fb.className = "btn " + (iF ? "gray" : "blue");
+  fb.onclick = async () => { await toggleFollow(uid); openProfile(uid); };
+  $("chMsgBtn").onclick = () => messageUser(uid);
+  $("chEditBtn").onclick = () => openEdit();
+  $("chMenuBtn").onclick = () => $("menuSheet").classList.remove("hidden");
+  $("chSettingsBtn").onclick = () => showPage("settings");
+  $("chBack").onclick = () => showPage("home");
+  paintChannelGrid();
+}
+function paintChannelGrid(){
+  const g = $("chGrid"); g.innerHTML = "";
+  const all = Object.entries(postsCache).filter(([k,p]) => p.uid === chUid);
+  $("chPostsN").textContent = all.length;
+  let list = all.filter(([k,p]) => chTab === "shorts" ? !!p.isShort : !p.isShort);
+  if (chSortMode === "popular") list.sort((a,b) => (b[1].views||0) - (a[1].views||0));
+  else if (chSortMode === "oldest") list.sort((a,b) => (a[1].createdAt||0) - (b[1].createdAt||0));
+  else list.sort((a,b) => (b[1].createdAt||0) - (a[1].createdAt||0));
+  if (!list.length){ g.innerHTML = '<div class="empty">' + (chTab === "shorts" ? "Abhi koi Short nahi." : "Abhi koi video nahi.") + '</div>'; return; }
+  list.forEach(([k,p]) => g.appendChild(makeCard(k,p)));
+}
+document.querySelectorAll("[data-ctab]").forEach(b => b.addEventListener("click", () => {
+  chTab = b.dataset.ctab;
+  document.querySelectorAll("[data-ctab]").forEach(x => x.classList.toggle("active", x === b));
+  paintChannelGrid();
+}));
+document.querySelectorAll("[data-csort]").forEach(b => b.addEventListener("click", () => {
+  chSortMode = b.dataset.csort;
+  document.querySelectorAll("[data-csort]").forEach(x => x.classList.toggle("active", x === b));
+  paintChannelGrid();
+}));
+
+/* Start */
+applySettings();
+mountAd($("adTop"), 320, 50, AD_320x50);
+renderGamesShelf();
+</script>
+</body>
+  </html>
