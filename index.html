@@ -358,7 +358,7 @@ textarea{min-height:80px;resize:vertical}
     </div></section>
 
     <section id="userPage" class="hidden"><div class="page"><div class="panel">
-      <div style="display:flex;justify-content:flex-end"><button class="icon-btn hidden" id="userMenuBtn" aria-label="Menu">☰</button></div>
+      <div style="display:flex;justify-content:flex-end"><button class="btn gray hidden" id="userSettingsBtn" style="margin-right:8px">⚙ Settings</button><button class="icon-btn hidden" id="userMenuBtn" aria-label="Menu">☰</button></div>
       <div style="display:flex;align-items:center;gap:16px">
         <div class="avatar" id="userAvatar" style="width:84px;height:84px;font-size:34px"></div>
         <div style="min-width:0"><h2 id="userName" style="margin:0;font-size:20px;overflow-wrap:anywhere"></h2><div class="small" id="userHandle"></div></div>
@@ -1429,6 +1429,7 @@ async function openProfile(uid){
   viewUid = uid;
   $("userMenuBtn").classList.toggle("hidden", !isMe);
   $("userEditBtn").classList.toggle("hidden", !isMe);
+  $("userSettingsBtn").classList.toggle("hidden", !isMe);
   $("userFollowBtn").classList.toggle("hidden", isMe);
   let u = {};
   try{ u = (await db.ref("users/"+uid).once("value")).val() || {}; }catch(e){}
@@ -1455,6 +1456,7 @@ async function openProfile(uid){
   fb.className = "btn " + (iFollow ? "gray" : "blue");
   fb.onclick = async () => { await toggleFollow(uid); openProfile(uid); };
   $("userEditBtn").onclick = () => openEdit();
+  $("userSettingsBtn").onclick = () => showPage("settings");
   $("userFollowersN").onclick = () => openList("followers", uid);
   $("userFollowingN").onclick = () => openList("following", uid);
 }
