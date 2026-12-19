@@ -232,7 +232,7 @@ textarea{min-height:80px;resize:vertical}
     </div>
 
     <div id="fieldsSignup" class="hidden">
-      <div class="field"><label for="sHandle">Handle (login ke liye, sirf letters, numbers, _)</label><input id="sHandle" maxlength="20" autocomplete="username" placeholder="jaise ravi_creator"></div>
+      <div class="field"><label for="sHandle">Handle (login ke liye, sirf letters, numbers, _)</label><input id="sHandle" maxlength="30" autocomplete="username" placeholder="jaise ravi_creator"></div>
       <div class="field"><label for="sName">Aapka naam</label><input id="sName" maxlength="30" placeholder="Aapka naam"></div>
       <div class="field"><label for="sEmail">Email</label><input id="sEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
       <div class="field"><label for="sPass">Password (kam se kam 6 characters)</label><input id="sPass" type="password" autocomplete="new-password" placeholder="password"></div>
@@ -282,7 +282,7 @@ textarea{min-height:80px;resize:vertical}
         <div class="ad-box" id="adTop"></div>
         <div class="pinned" id="pinnedGame">
           <div style="font-size:24px">🎮</div>
-          <div class="ptxt"><strong>📌 Pinned — Click &amp; Play</strong><span class="small">External game-page play duration cannot be verified reliably by this website.</span></div>
+          <div class="ptxt"><strong>📌 Pinned — Click &amp; Play</strong><span class="small">Game naye tab mein khulega.</span></div>
           <a class="btn" href="https://playgama.ai/play/d2xhfcgdsj4w6o" target="_blank" rel="noopener noreferrer">Play ↗</a>
         </div>
         <div id="shortsShelfWrap">
@@ -536,6 +536,7 @@ textarea{min-height:80px;resize:vertical}
   <div class="field"><label for="ePhoto">Profile photo ka link (https, optional)</label><input id="ePhoto" placeholder="https://..."></div>
   <div class="field"><label for="eBanner">Banner photo ka link (https, optional)</label><input id="eBanner" placeholder="https://..."></div>
   <div class="small">Handle badla nahi ja sakta.</div>
+  <div class="msg" id="eMsg"></div>
   <button class="btn blue" id="eSave" style="margin-top:10px;width:100%">Save</button>
 </div></div>
 <!-- Terms and privacy -->
@@ -623,12 +624,13 @@ function setAuthMode(m){
 $("tabLogin").addEventListener("click", () => setAuthMode("login"));
 $("tabSignup").addEventListener("click", () => setAuthMode("signup"));
 const normHandle = v => String(v || "").trim().toLowerCase();
-const validHandle = h => /^[a-z0-9_]{3,20}$/.test(h);
+const validHandle = h => /^[a-z0-9_]{3,30}$/.test(h);
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 function authMsg(t){ $("authMsg").textContent = t; }
 function friendlyErr(e){
   const c = (e && e.code) || "";
   if (c.includes("wrong-password") || c.includes("invalid-credential") || c.includes("user-not-found") || c.includes("invalid-login")) return "Handle/email ya password galat hai.";
+  if (c.includes("handle-no-email")) return "Is handle ka email save nahi hai. Email se login karein, ya support se sampark karein.";
   if (c.includes("email-already-in-use")) return "Ye email pehle se account mein use ho raha hai.";
   if (c.includes("invalid-email")) return "Email sahi nahi hai.";
   if (c.includes("weak-password")) return "Password kam se kam 6 characters ka rakhein.";
@@ -640,9 +642,11 @@ function friendlyErr(e){
 async function emailFromIdentifier(id){
   if (id.includes("@")) return id;
   const h = normHandle(id);
-  const s = await db.ref("handles/"+h+"/email").once("value");
-  if (!s.exists()) throw {code:"auth/user-not-found"};
-  return s.val();
+  const hs = await db.ref("handles/"+h).once("value");
+  if (!hs.exists()) throw {code:"auth/user-not-found"};
+  const em = hs.child("email").val();
+  if (!em) throw {code:"auth/handle-no-email"};
+  return em;
 }
 $("authBtn").addEventListener("click", async () => {
   if (authMode === "login"){
@@ -656,7 +660,7 @@ $("authBtn").addEventListener("click", async () => {
     return;
   }
   const h = normHandle($("sHandle").value), name = $("sName").value.trim(), email = $("sEmail").value.trim(), pw = $("sPass").value;
-  if (!validHandle(h)) return authMsg("Handle 3-20 characters ka ho: sirf chhote letters, numbers aur underscore.");
+  if (!validHandle(h)) return authMsg("Handle 3-30 characters ka ho: sirf chhote letters, numbers aur underscore.");
   if (!name) return authMsg("Apna naam dalein.");
   if (!validEmail(email)) return authMsg("Sahi email dalein.");
   if (pw.length < 6) return authMsg("Password kam se kam 6 characters ka ho.");
@@ -686,7 +690,7 @@ $("forgotBtn").addEventListener("click", async () => {
     authMsg("Reset link us email par bhej diya gaya hai. Email check karein.");
   }catch(e){ authMsg(friendlyErr(e)); }
 });
-$("logoutBtn").addEventListener("click", async () => { await auth.signOut(); });
+$("logoutBtn").addEventListener("click", async () => { await auth.signOut(); showAuth(); });
 
 auth.onAuthStateChanged(async user => {
   if (signingUp) return;
@@ -742,6 +746,7 @@ function startListeners(){
 }
 function renderAll(){
   if (!me) return;
+  updateFeedSide();
   renderHome();
   if (!$("shortsListPage").classList.contains("hidden")) renderShortsGrid();
   if (!$("gamesPage").classList.contains("hidden")) renderGamesPage();
@@ -765,7 +770,7 @@ function showPage(name){
     const k = b.dataset.filter === "shorts" ? "shorts" : b.dataset.filter === "mine" ? "mine" : b.dataset.go === "home" ? "home" : b.dataset.go;
     b.classList.toggle("active", k === key);
   });
-  if (name === "settings") renderProfile();
+  if (name === "settings"){ applySettings(); renderProfile(); }
   if (name === "friends") renderFriendList();
   window.scrollTo(0,0);
 }
@@ -1086,7 +1091,7 @@ function gameCardEl(g){
   const d = document.createElement("div"); d.className = "game-card";
   const logo = gameLogo(g);
   d.innerHTML = '<div class="game-logo">'+(logo ? '<img alt="" src="'+esc(logo)+'" onerror="this.parentNode.textContent=\'🎮\'">' : '🎮')+'</div><div class="game-title">'+esc(g.title||"Game")+'</div>';
-  d.addEventListener("click", () => window.open(g.url, "_blank", "noopener,noreferrer"));
+  d.addEventListener("click", () => { const a = document.createElement("a"); a.href = g.url; a.target = "_blank"; a.rel = "noopener noreferrer"; document.body.appendChild(a); a.click(); a.remove(); });
   return d;
 }
 function renderGamesShelf(){
@@ -1208,6 +1213,14 @@ function closeFeed(){
   document.body.style.overflow = "";
 }
 $("feedClose").addEventListener("click", closeFeed);
+
+function updateFeedSide(){
+  document.querySelectorAll("#feedOverlay .feed-item[data-key]").forEach(item => {
+    const k = item.dataset.key, p = postsCache[k] || {};
+    const b = item.querySelector("[data-sup]"); if (b) b.classList.toggle("on", supportedSet.has(k));
+    const c = item.querySelector(".feed-side .cnt"); if (c) c.textContent = p.supports || 0;
+  });
+}
 
 /* Watch page */
 function paintWatchControls(key){
@@ -1507,18 +1520,22 @@ function openEdit(){
 }
 $("eSave").addEventListener("click", async () => {
   const name = $("eName").value.trim(), bio = $("eBio").value.trim();
-  if (!name) return alert("Naam dalein.");
+  const pVal = $("ePhoto").value.trim(), bVal = $("eBanner").value.trim();
+  const badLink = x => x && !/^https:\/\//.test(x);
+  $("eMsg").textContent = "";
+  if (!name) return $("eMsg").textContent = "Naam zaroori hai.";
+  if (badLink(pVal) || badLink(bVal)) return $("eMsg").textContent = "Photo ya banner ka link https:// se shuru hona chahiye.";
   try{
     await db.ref("users/"+me).update({name, bio, photo: $("ePhoto").value.trim(), banner: $("eBanner").value.trim()});
     myName = name; paintMe();
     $("editSheet").classList.add("hidden");
     openProfile(me);
-  }catch(e){ alert("Save nahi hua: " + e.message); }
+  }catch(e){ $("eMsg").textContent = "Save nahi hua: " + e.message; }
 });
 $("userMenuBtn").addEventListener("click", () => $("menuSheet").classList.remove("hidden"));
 $("mEdit").addEventListener("click", () => { $("menuSheet").classList.add("hidden"); openEdit(); });
 $("mSettings").addEventListener("click", () => { $("menuSheet").classList.add("hidden"); showPage("settings"); });
-$("mLogout").addEventListener("click", async () => { $("menuSheet").classList.add("hidden"); await auth.signOut(); });
+$("mLogout").addEventListener("click", async () => { $("menuSheet").classList.add("hidden"); await auth.signOut(); showAuth(); });
 /* Clicking any name or handle opens that person's profile (capture phase, so the card does not also open) */
 document.addEventListener("click", e => {
   const u = e.target.closest("[data-uid]");
@@ -1659,6 +1676,7 @@ async function openProfile(uid){
   const fb = $("chFollowBtn"), iF = followingSet.has(uid), tF = followersSet.has(uid);
   fb.textContent = iF ? "Following" : (tF ? "Follow back" : "Follow");
   fb.className = "btn " + (iF ? "gray" : "blue");
+  fb.classList.toggle("hidden", isMe);
   fb.onclick = async () => { await toggleFollow(uid); openProfile(uid); };
   $("chMsgBtn").onclick = () => messageUser(uid);
   $("chEditBtn").onclick = () => openEdit();
@@ -1695,4 +1713,4 @@ mountAd($("adTop"), 320, 50, AD_320x50);
 renderGamesShelf();
 </script>
 </body>
-  </html>
+</html>
